@@ -360,7 +360,7 @@ In "proportional" EDOs, where a spelled interval can land on another step,
 Interval names never wrap past the octave (no `7A` for a small step), so
 `fromEdoSteps` always gives back the exact size: tested in EDOs 5 to 72.
 
-**Invalid EDOs.** An EDO is a positive whole number (`isEdo`). Every function given anything else returns its empty
+**Invalid EDOs.** An EDO is a whole number from 1 to `MAX_EDO` (1200, one step per cent; `isEdo`). The cap keeps a huge `{ edo }` from building a huge set. Every function given anything else returns its empty
 result: `NaN` for sizes, `[]` for lists, `""` for names, `null` for
 frequencies and an empty set for `Pcset.get`. An `{ edo }` option that is
 left out still means 12-EDO; an invalid one no longer falls back to 12
@@ -455,6 +455,9 @@ Pcset.isEqual(["C", "↓E"], ["C", "↑Eb"], { edo: 24 }); // => true
   directly. Subset and equality checks compare chromas instead of 32-bit set
   numbers, so they work for any EDO. `setNum` itself is only exact up to
   53-EDO.
+- A chroma string or note list from another EDO needs `{ edo }`, as in
+  `get`. `modes` takes it as its third argument:
+  `Pcset.modes("100000010000001000000000", true, { edo: 24 })`.
 - `intervals` names each step in two parts:
   - **Within a degree** the name follows Table 2.1 of Kite's notation guide:
     a size is named from the nearest quality (m, ~, M, A, d; or P, ~, A, d
@@ -524,6 +527,8 @@ top of any Tonal chord type:
   Tonal chord symbol (`C^7` stays major seventh).
 - A chord that equals a dictionary chord gets that chord's name and symbol
   (`Chord.get("C,7").symbol` => `"C7"`).
+- A symbol that can't be read is empty, as upstream, even with a line break
+  in it (`ChordType.get("foo\nbar")`).
 
 ```js
 Chord.get("C↓7").notes; // => ["C", "↓E", "G", "↓Bb"]

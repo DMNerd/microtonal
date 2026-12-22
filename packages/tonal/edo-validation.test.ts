@@ -9,14 +9,23 @@ import {
   Scale,
   ScaleType,
 } from "./index";
-import { edoFifth, edoOption, edoSteps, isEdo } from "@tonaljs/pitch";
+import { edoFifth, edoOption, edoSteps, isEdo, MAX_EDO } from "@tonaljs/pitch";
 import { edoIntervalNames } from "@tonaljs/pitch-interval";
 
-const INVALID = [0, -5, 2.5, NaN, Infinity, "24" as unknown as number];
+const INVALID = [
+  0,
+  -5,
+  2.5,
+  NaN,
+  Infinity,
+  "24" as unknown as number,
+  MAX_EDO + 1,
+  1e9,
+];
 
 describe("invalid EDOs give empty results", () => {
   test("isEdo and edoOption", () => {
-    expect([1, 12, 31, 72].every(isEdo)).toBe(true);
+    expect([1, 12, 31, 72, MAX_EDO].every(isEdo)).toBe(true);
     expect(INVALID.some(isEdo)).toBe(false);
     expect(edoOption({ edo: 24 })).toBe(24);
     expect(edoOption({})).toBeUndefined();
@@ -46,6 +55,11 @@ describe("invalid EDOs give empty results", () => {
     expect(Scale.scaleChords("major", { edo })).toEqual([]);
     expect(Scale.rangeOf("C major", { edo })("C4", "C5")).toEqual([]);
     expect(Range.chromatic(["C4", "D4"], { edo })).toEqual([]);
+  });
+
+  test("MAX_EDO is the largest valid EDO", () => {
+    expect(MAX_EDO).toBe(1200);
+    expect(Pcset.get(["C"], { edo: MAX_EDO }).chroma).toHaveLength(MAX_EDO);
   });
 
   test("no edo option still means 12", () => {

@@ -127,14 +127,23 @@ function unaltered(f: number): number {
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
+/** The largest EDO accepted: 1200-EDO is one step per cent */
+export const MAX_EDO = 1200;
+
 /**
- * Test if a value is a valid EDO (a positive integer)
+ * Test if a value is a valid EDO (a whole number from 1 to MAX_EDO)
  * @example
  * isEdo(31) // => true
  * isEdo(2.5) // => false
+ * isEdo(1e9) // => false
  */
 export function isEdo(edo: unknown): edo is number {
-  return typeof edo === "number" && Number.isSafeInteger(edo) && edo > 0;
+  return (
+    typeof edo === "number" &&
+    Number.isSafeInteger(edo) &&
+    edo > 0 &&
+    edo <= MAX_EDO
+  );
 }
 
 /**

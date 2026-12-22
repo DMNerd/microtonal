@@ -167,4 +167,14 @@ describe("@tonaljs/pcset", () => {
     ]);
     expect(Pcset.modes(["blah", "bleh"])).toEqual([]);
   });
+
+  test("modes in other EDOs", () => {
+    const quarterTone = "100000010000001000000000";
+    expect(Pcset.modes(quarterTone, true, { edo: 24 })).toEqual([
+      "100000010000001000000000",
+      "100000010000000001000000",
+      "100000000010000001000000",
+    ]);
+    expect(Pcset.modes(["C", "D↑", "E"], false, { edo: 24 })).toHaveLength(24);
+  });
 });

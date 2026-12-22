@@ -215,8 +215,12 @@ export function chromas(): PcsetChroma[] {
  * @example
  * Pcset.modes(["C", "D", "E"]).map(Pcset.intervals)
  */
-export function modes(set: Set, normalize = true): PcsetChroma[] {
-  const pcs = get(set);
+export function modes(
+  set: Set,
+  normalize = true,
+  options?: Partial<PcsetOptions>,
+): PcsetChroma[] {
+  const pcs = get(set, options);
 
   const binary = pcs.chroma.split("");
   return compact(

@@ -72,6 +72,7 @@ exports[`tonal > Modules exports functions 1`] = `
     "shuffle",
   ],
   "Core": [
+    "MAX_EDO",
     "accToAlt",
     "altToAcc",
     "arrowsToUps",
@@ -146,6 +147,7 @@ exports[`tonal > Modules exports functions 1`] = `
     "minorKey",
     "minorKeyChords",
   ],
+  "MAX_EDO": [],
   "Midi": [
     "chroma",
     "freqToMidi",
@@ -325,6 +327,7 @@ exports[`tonal > Modules exports functions 1`] = `
     "parse",
   ],
   "Tonal": [
+    "MAX_EDO",
     "accToAlt",
     "altToAcc",
     "arrowsToUps",
@@ -397,6 +400,7 @@ exports[`tonal > exported modules and functions 1`] = `
   "DurationValue",
   "Interval",
   "Key",
+  "MAX_EDO",
   "Midi",
   "Mode",
   "Note",

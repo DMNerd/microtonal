@@ -179,7 +179,7 @@ function ratioChordIn(name: string, edo: number): ChordType | undefined {
 // Kite's chord names: "↓7", "m↓7", "↓,M7(↓5)"
 const ARROWS = "(?:[↑^]+|[↓v]+)?";
 const NOTE = `,?(${ARROWS})(~?)(M|m|A|a|d|##?|bb?)?(\\d{1,2})|,?no(\\d{1,2})`;
-const GLOBAL_REGEX = new RegExp(`^(${ARROWS})(~?)(.*)$`);
+const GLOBAL_REGEX = new RegExp(`^(${ARROWS})(~?)([\\s\\S]*)$`);
 const NOTE_REGEX = new RegExp(`^(?:${NOTE})`);
 // Kite's chord types where Tonal has none or another meaning ("C4" stays
 // Tonal's quartal chord; "C↓4" is a suspended fourth)

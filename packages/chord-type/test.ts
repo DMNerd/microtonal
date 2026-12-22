@@ -44,6 +44,11 @@ describe("@tonaljs/chord-type", () => {
     });
   });
 
+  test("a symbol with a line break is empty, not an error", () => {
+    expect(ChordType.get("foo\nbar").empty).toBe(true);
+    expect(ChordType.get("↑m\n7").empty).toBe(true);
+  });
+
   test("add a chord", () => {
     ChordType.add(["1P", "5P"], ["q"]);
     expect(ChordType.get("q")).toMatchObject({

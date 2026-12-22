@@ -78,7 +78,7 @@ export function isChroma(set: any, edo = 12): set is PcsetChroma {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isPcsetNum = (set: any, edo = 12): set is PcsetNum =>
-  typeof set === "number" && set >= 0 && set <= 2 ** edo - 1;
+  Number.isInteger(set) && set >= 0 && set <= 2 ** edo - 1;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isPcset = (set: any): set is Pcset =>

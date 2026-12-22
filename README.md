@@ -105,6 +105,26 @@ See [Notes and intervals](#notes-and-intervals) and
 
 Developed on the `main` branch. Last synced with upstream Tonal `main` at
 [`a1b98c3`](https://github.com/tonaljs/tonal/commit/a1b98c3c) (2026-10-01).
+Upstream fixes cherry-picked since then (2026-12-22), with arrows kept:
+
+- `distance` and `Interval.add`/`subtract`: the written letters decide the
+  direction (`C4` to `B#3` is `-2d`), and between pitch classes the interval
+  is always simple (`C` to `Cb` is `1d`, was `8d`) (#516, #521).
+- `Interval.get`: perfect intervals can't be major or minor (`"5M"` is empty)
+  (#549).
+- `Note.get` reads the octave as a number (`C04` is `C4`, `C-` isn't a
+  note); `simplify` keeps the octave outside the MIDI range;
+  `sortedUniqNames` removes enharmonic duplicates (#523, #543, #557, #559).
+- `Midi`: `toMidi("")` is `null`, `chroma` below 0, `pcset` and
+  `pcsetNearest` with negative and decimal numbers (#520, #569, #570).
+- `Pcset`: only whole numbers are set numbers; `Range.numeric` with
+  fractional bounds no longer hangs (#537, #545).
+- Chord types: `maj#11` is the major seventh sharp eleventh, `ø7` the
+  half-diminished seventh (#661, #681).
+
+Not picked, because they need upstream features the fork doesn't have yet:
+the `b5` aliases fix (#568, needs chart chord symbols) and "no public
+function throws" (#602, #604).
 
 1. **Core pitch model** — _done_ (`pitch`, `pitch-note`, `pitch-interval`,
    `pitch-distance`, plus the `note` and `interval` helpers). See

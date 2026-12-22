@@ -17,7 +17,7 @@ const CHORDS: string[][] = [
   [
     "1P 3M 5P 7M 11A",
     "major seventh sharp eleventh",
-    "maj#4 Δ#4 Δ#11 M7#11 ^7#11 maj7#11",
+    "maj#4 Δ#4 Δ#11 M7#11 ^7#11 maj7#11 maj#11",
   ],
   // ==Minor==
   // '''Normal'''
@@ -36,7 +36,7 @@ const CHORDS: string[][] = [
   // '''Diminished'''
   ["1P 3m 5d", "diminished", "dim ° o"],
   ["1P 3m 5d 7d", "diminished seventh", "dim7 °7 o7"],
-  ["1P 3m 5d 7m", "half-diminished", "m7b5 ø -7b5 h7 h"],
+  ["1P 3m 5d 7m", "half-diminished", "m7b5 ø ø7 -7b5 h7 h"],
   // ==Dominant/Seventh==
   // '''Normal'''
   ["1P 3M 5P 7m", "dominant seventh", "7 dom"],

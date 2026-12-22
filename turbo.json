@@ -1,12 +1,22 @@
 {
   "$schema": "https://turborepo.org/schema.json",
+  "globalDependencies": [
+    "tsdown.config.mts"
+  ],
   "tasks": {
     "build": {
       "dependsOn": [
         "^build"
       ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!browser/tonal.min.js",
+        "!browser/tonal.min.js.map"
+      ],
       "outputs": [
-        "dist/**"
+        "dist/**",
+        "browser/tonal.min.js",
+        "browser/tonal.min.js.map"
       ]
     },
     "test": {

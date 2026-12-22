@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/array",
-  "version": "4.8.4",
+  "version": "4.8.10",
   "description": "Functions to work with arrays of tonal objects",
   "keywords": [
     "array",
@@ -14,8 +14,9 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pitch-note": "6.1.0"
+    "@tonaljs/pitch-note": "6.2.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -27,7 +28,7 @@
     "testEnvironment": "node"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs",
+    "build": "tsdown",
     "test": "jest --coverage"
   }
 }

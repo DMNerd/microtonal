@@ -14,6 +14,7 @@
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "files": [
     "dist"
   ],
@@ -23,6 +24,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

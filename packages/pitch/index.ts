@@ -2,7 +2,7 @@ export interface NamedPitch {
   readonly name: string;
 }
 
-/*** @deprecated use NamedPitch */
+/** @deprecated Use NamedPitch instead. */
 export interface Named {
   readonly name: string;
 }
@@ -12,6 +12,13 @@ export interface NotFound extends NamedPitch {
   readonly name: "";
 }
 
+/**
+ * Check if a value is an object with a string `name` property.
+ *
+ * @example
+ * isNamedPitch({ name: "C4" }) // => true
+ * isNamedPitch("C4") // => false
+ */
 export function isNamedPitch(src: unknown): src is NamedPitch {
   return src !== null &&
     typeof src === "object" &&
@@ -49,17 +56,60 @@ export interface Pitch {
 }
 
 const SIZES = [0, 2, 4, 5, 7, 9, 11];
-export const chroma = ({ step, alt, ups = 0 }: Pitch) =>
-  (((SIZES[step] + alt + ups) % 12) + 12) % 12;
+/**
+ * Get the chroma (pitch class number, from 0 to 11) of a pitch, or `NaN` if
+ * it isn't a pitch. An up or down counts as one semitone.
+ *
+ * @example
+ * chroma({ step: 0, alt: 1 }) // => 1
+ */
+export const chroma = (pitch: Pitch) => {
+  // NaN for an invalid pitch: null in tonal 7
+  if (!isPitch(pitch)) return NaN;
+  const { step, alt, ups = 0 } = pitch;
+  return (((SIZES[step] + alt + ups) % 12) + 12) % 12;
+};
 
-export const height = ({ step, alt, oct, dir = 1, ups = 0 }: Pitch) =>
-  dir * (SIZES[step] + alt + ups + 12 * (oct === undefined ? -100 : oct));
+/**
+ * Get the height of a pitch: its distance in semitones from C0 (so it is the
+ * midi number minus 12). A descending interval has a negative height, and a
+ * pitch without octave gets a number far below any note. It's `NaN` if it
+ * isn't a pitch. An up or down counts as one semitone.
+ *
+ * @example
+ * height({ step: 0, alt: 0, oct: 4 }) // => 48
+ * height({ step: 0, alt: 0 }) // => -1200
+ */
+export const height = (pitch: Pitch) => {
+  // NaN for an invalid pitch: null in tonal 7
+  if (!isPitch(pitch)) return NaN;
+  const { step, alt, oct, dir = 1, ups = 0 } = pitch;
+  return (
+    dir * (SIZES[step] + alt + ups + 12 * (oct === undefined ? -100 : oct))
+  );
+};
 
+/**
+ * Get the midi number of a pitch, or `null` if it isn't a pitch, has no
+ * octave or is outside the midi range (0 to 127).
+ *
+ * @example
+ * midi({ step: 0, alt: 0, oct: 4 }) // => 60
+ * midi({ step: 0, alt: 0 }) // => null
+ */
 export const midi = (pitch: Pitch) => {
+  if (!isPitch(pitch)) return null;
   const h = height(pitch);
   return pitch.oct !== undefined && h >= -12 && h <= 115 ? h + 12 : null;
 };
 
+/**
+ * Check if a value is an object with numeric `step` and `alt` properties.
+ *
+ * @example
+ * isPitch({ step: 0, alt: 0 }) // => true
+ * isPitch({ name: "C" }) // => false
+ */
 export function isPitch(pitch: unknown): pitch is Pitch {
   return pitch !== null &&
     typeof pitch === "object" &&
@@ -81,9 +131,17 @@ const STEPS_TO_OCTS = FIFTHS.map((fifths: number) =>
 );
 
 /**
- * Get coordinates from pitch object
+ * Get the coordinates of a pitch object: `[fifths]` for a pitch class and
+ * `[fifths, octaves]` for a note or an interval (the direction is applied to
+ * both numbers). It's `[NaN]` if it isn't a pitch.
+ *
+ * @example
+ * coordinates({ step: 4, alt: 0, oct: 4 }) // => [1, 4]
+ * coordinates({ step: 4, alt: 0 }) // => [1]
  */
 export function coordinates(pitch: Pitch): PitchCoordinates {
+  // [NaN] for an invalid pitch: null in tonal 7
+  if (!isPitch(pitch)) return [NaN];
   const { step, alt, oct, dir = 1 } = pitch;
   const f = FIFTHS[step] + 7 * alt;
   if (oct === undefined) {
@@ -100,12 +158,19 @@ export function coordinates(pitch: Pitch): PitchCoordinates {
 const FIFTHS_TO_STEPS = [3, 0, 4, 1, 5, 2, 6];
 
 /**
- * Get pitch from coordinate objects
+ * Get the pitch object from its coordinates (the inverse of `coordinates`).
+ * Invalid coordinates give a pitch of `NaN`s, which `isPitch` rejects.
+ *
+ * @example
+ * pitch([1]) // => { step: 4, alt: 0 }
+ * pitch([1, 0]) // => { step: 4, alt: 0, oct: 0 }
  */
 export function pitch(coord: PitchCoordinates): Pitch {
+  // a pitch of NaNs for invalid coordinates (isPitch is false): null in tonal 7
+  if (!Array.isArray(coord)) return { step: NaN, alt: NaN };
   const [f, o, dir] = coord;
   // half a sharp off a quality: a mid interval
-  if (!Number.isInteger(f)) {
+  if (Number.isFinite(f) && !Number.isInteger(f)) {
     const p =
       o === undefined ? pitch([f + 3.5]) : pitch([f + 3.5, o - 2, dir!]);
     return { ...p, alt: p.alt - 0.5, dir };
@@ -300,7 +365,7 @@ const roundSymmetric = (n: number) => Math.sign(n) * Math.round(Math.abs(n));
  * Get the size of a pitch in steps of an EDO (C0 = 0 for notes)
  */
 export function edoSteps(pitch: Pitch, edo = 12): number {
-  if (!isEdo(edo)) return NaN;
+  if (!isEdo(edo) || !isPitch(pitch)) return NaN;
   const [f, o = 0] = coordinates(pitch);
   const ups = (pitch.dir ?? 1) * (pitch.ups ?? 0);
   let steps: number;

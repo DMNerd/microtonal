@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/pitch-interval",
-  "version": "6.1.0",
+  "version": "6.4.2",
   "description": "Parse intervals in shorthand notation",
   "keywords": [
     "note",
@@ -10,11 +10,12 @@
     "shorthand notation"
   ],
   "dependencies": {
-    "@tonaljs/pitch": "5.0.2"
+    "@tonaljs/pitch": "5.0.5"
   },
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "files": [
     "dist"
   ],
@@ -24,6 +25,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

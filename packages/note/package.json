@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/note",
-  "version": "4.12.1",
+  "version": "4.14.2",
   "description": "Parse and manipulate music notes in scientific notation",
   "keywords": [
     "note",
@@ -14,12 +14,13 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pitch": "5.0.2",
-    "@tonaljs/pitch-interval": "6.1.0",
-    "@tonaljs/pitch-distance": "5.0.5",
-    "@tonaljs/pitch-note": "6.1.0",
-    "@tonaljs/midi": "4.10.2"
+    "@tonaljs/pitch": "5.0.5",
+    "@tonaljs/pitch-interval": "6.4.2",
+    "@tonaljs/pitch-distance": "5.1.4",
+    "@tonaljs/pitch-note": "6.2.2",
+    "@tonaljs/midi": "4.12.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -27,6 +28,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

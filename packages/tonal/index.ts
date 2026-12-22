@@ -1,5 +1,6 @@
 import * as AbcNotation from "@tonaljs/abc-notation";
 import * as Array from "@tonaljs/array";
+import * as Chart from "@tonaljs/chart";
 import * as Chord from "@tonaljs/chord";
 import * as ChordType from "@tonaljs/chord-type";
 import * as Collection from "@tonaljs/collection";
@@ -9,6 +10,7 @@ import * as Key from "@tonaljs/key";
 import * as Midi from "@tonaljs/midi";
 import * as Mode from "@tonaljs/mode";
 import * as Note from "@tonaljs/note";
+import * as Pattern from "@tonaljs/pattern";
 import * as Pcset from "@tonaljs/pcset";
 import * as Progression from "@tonaljs/progression";
 import * as Range from "@tonaljs/range";
@@ -16,6 +18,7 @@ import * as RhythmPattern from "@tonaljs/rhythm-pattern";
 import * as RomanNumeral from "@tonaljs/roman-numeral";
 import * as Scale from "@tonaljs/scale";
 import * as ScaleType from "@tonaljs/scale-type";
+import * as Time from "@tonaljs/time";
 import * as TimeSignature from "@tonaljs/time-signature";
 import * as VoiceLeading from "@tonaljs/voice-leading";
 import * as Voicing from "@tonaljs/voicing";
@@ -37,6 +40,7 @@ const ScaleDictionary = ScaleType;
 export {
   AbcNotation,
   Array,
+  Chart,
   Chord,
   ChordDictionary,
   ChordType,
@@ -48,6 +52,7 @@ export {
   Midi,
   Mode,
   Note,
+  Pattern,
   PcSet,
   Pcset,
   Progression,
@@ -57,6 +62,7 @@ export {
   Scale,
   ScaleDictionary,
   ScaleType,
+  Time,
   TimeSignature,
   Tonal,
   VoiceLeading,

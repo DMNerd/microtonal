@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/rhythm-pattern",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Generate and manipulate rhythmic patterns",
   "keywords": [
     "rhythm",
@@ -14,12 +14,13 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "author": "danigb@gmail.com",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

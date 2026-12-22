@@ -10,9 +10,37 @@ import {
 
 const fillStr = (s: string, n: number) => Array(Math.abs(n) + 1).join(s);
 
-export type NoteWithOctave = string;
-export type PcName = string;
-export type NoteName = NoteWithOctave | PcName;
+type Letter = "C" | "D" | "E" | "F" | "G" | "A" | "B";
+type Accidentals = "#" | "b" | "##" | "bb";
+type Octave = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
+/** The 35 common pitch class names: "C" to "B" with nothing, "#", "b", "##" or "bb" */
+export type KnownPcName = Letter | `${Letter}${Accidentals}`;
+/** The common pitch class names at octaves 0 to 8 ("C4", "F#2", "Bb0"...) */
+export type KnownNoteWithOctave = `${KnownPcName}${Octave}`;
+export type KnownNoteName = KnownNoteWithOctave | KnownPcName;
+
+// Any string is still a valid name, since tonal parses more than the known
+// names ("c#4", "Cx4", "C-1", "Cbbb"). The known names are there for editors to
+// suggest: `string & {}` keeps them, where a plain `string` would swallow them.
+/**
+ * A note name with octave. Any string is accepted; editors suggest the common
+ * names (`KnownNoteWithOctave`): "C" to "B" with nothing, "#", "b", "##" or
+ * "bb", at octaves 0 to 8, such as "C4" or "F#2".
+ */
+export type NoteWithOctave = KnownNoteWithOctave | (string & {});
+/**
+ * A pitch class name (a note without octave). Any string is accepted; editors
+ * suggest the 35 common names (`KnownPcName`): "C" to "B" with nothing, "#",
+ * "b", "##" or "bb", such as "C" or "Eb".
+ */
+export type PcName = KnownPcName | (string & {});
+/**
+ * A note name, with or without octave. Any string is accepted; editors suggest
+ * the common names (`KnownNoteName`): "C" to "B" with nothing, "#", "b", "##"
+ * or "bb", alone or at octaves 0 to 8, such as "Eb" or "C4".
+ */
+export type NoteName = KnownNoteName | (string & {});
 export type NoteLiteral = NoteName | Pitch | NamedPitch;
 
 export interface Note extends Pitch, NamedPitch {
@@ -49,15 +77,62 @@ const NoNote: Note = Object.freeze({
 
 const cache: Map<NoteLiteral | undefined, Note> = new Map();
 
+/**
+ * Get the note letter of a step (0 is C, 6 is B), or "" if the step is not
+ * valid.
+ *
+ * @example
+ * stepToLetter(0) // => "C"
+ * stepToLetter(6) // => "B"
+ */
 export const stepToLetter = (step: number) => "CDEFGAB".charAt(step);
+/**
+ * Get the accidentals string of an alteration number.
+ *
+ * @example
+ * altToAcc(2) // => "##"
+ * altToAcc(-1) // => "b"
+ * altToAcc(0) // => ""
+ */
 export const altToAcc = (alt: number): string =>
-  alt < 0 ? fillStr("b", -alt) : fillStr("#", alt);
+  !Number.isInteger(alt)
+    ? ""
+    : alt < 0
+      ? fillStr("b", -alt)
+      : fillStr("#", alt);
+/**
+ * Get the alteration number of an accidentals string.
+ *
+ * @example
+ * accToAlt("##") // => 2
+ * accToAlt("bb") // => -2
+ * accToAlt("") // => 0
+ */
 export const accToAlt = (acc: string): number =>
-  acc[0] === "b" ? -acc.length : acc.length;
+  typeof acc !== "string" ? 0 : acc[0] === "b" ? -acc.length : acc.length;
+/**
+ * Write a number of ups or downs as arrows.
+ *
+ * @example
+ * upsToArrows(2) // => "↑↑"
+ * upsToArrows(-1) // => "↓"
+ */
 export const upsToArrows = (ups: number): string =>
-  ups < 0 ? fillStr("↓", -ups) : fillStr("↑", ups);
+  !Number.isInteger(ups)
+    ? ""
+    : ups < 0
+      ? fillStr("↓", -ups)
+      : fillStr("↑", ups);
 
+/**
+ * Count the ups and downs in a string of arrows (`^` and `v` too).
+ *
+ * @example
+ * arrowsToUps("↑↑") // => 2
+ * arrowsToUps("v") // => -1
+ */
 export const arrowsToUps = (arrows: string): number => {
+  if (typeof arrows !== "string") return 0;
   let ups = 0;
   for (const ch of arrows) {
     if (ch === "↑" || ch === "^") ups += 1;
@@ -67,9 +142,14 @@ export const arrowsToUps = (arrows: string): number => {
 };
 
 /**
- * Given a note literal (a note name or a note object), returns the Note object
+ * Get the Note object of a note literal (a note name, a pitch object or an
+ * object with a `name`). Pitch classes ("Bb") and notes with octave ("Bb4")
+ * are valid. Invalid input returns an object with `empty: true` and `name: ""`.
+ *
  * @example
- * note('Bb4') // => { name: "Bb4", midi: 70, chroma: 10, ... }
+ * note("Bb4") // => { name: "Bb4", pc: "Bb", midi: 70, chroma: 10, ... }
+ * note("Bb4").freq // => 466.1637615180899
+ * note("x").empty // => true
  */
 export function note(src: NoteLiteral): Note {
   const stringSrc = JSON.stringify(src);
@@ -97,7 +177,12 @@ type NoteTokens = [string, string, string, string];
 const REGEX = /^([a-gA-G]?)(#{1,}|b{1,}|x{1,}|)(-?\d+|)\s*(.*)$/;
 
 /**
- * @private
+ * Split a note name into `[letter, accidentals, octave, rest]` (all strings,
+ * the letter in uppercase). Anything that doesn't match gives empty strings.
+ *
+ * @example
+ * tokenizeNote("Bb4") // => ["B", "b", "4", ""]
+ * tokenizeNote("C# major") // => ["C", "#", "", "major"]
  */
 export function tokenizeNote(str: string): NoteTokens {
   const m = REGEX.exec(str) as string[];
@@ -110,7 +195,12 @@ export function tokenizeNote(str: string): NoteTokens {
 const UPS_REGEX = /^([\^v↑↓]*)([a-gA-G](?:#+|b+|x+)?)([↑↓]*)(?![#bx])(.*)$/;
 
 /**
- * @private
+ * Get the Note object from its coordinates: `[fifths]` for a pitch class or
+ * `[fifths, octaves]` for a note.
+ *
+ * @example
+ * coordToNote([1, 0]).name // => "G0"
+ * coordToNote([0, 4]).name // => "C4"
  */
 export function tokenizeUps(str: string): [number, string] {
   const m = UPS_REGEX.exec(str);
@@ -121,6 +211,7 @@ export function tokenizeUps(str: string): [number, string] {
 }
 
 /**
+ * Get the note of pitch coordinates and ups.
  * @private
  */
 export function coordToNote(noteCoord: PitchCoordinates, ups = 0): Note {

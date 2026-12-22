@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/chord-dictionary",
-  "version": "4.8.6",
+  "version": "4.8.18",
   "description": "A dictionary of musical chords",
   "keywords": [],
   "main": "dist/index.js",
@@ -9,8 +9,9 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord-type": "5.1.1"
+    "@tonaljs/chord-type": "5.5.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -18,6 +19,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

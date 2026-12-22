@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/interval",
-  "version": "5.1.0",
+  "version": "5.2.1",
   "description": "Parse and manipulate music intervals",
   "keywords": [
     "interval",
@@ -14,10 +14,11 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pitch": "^5.0.2",
-    "@tonaljs/pitch-distance": "^5.0.4",
-    "@tonaljs/pitch-interval": "^6.0.0"
+    "@tonaljs/pitch": "^5.0.5",
+    "@tonaljs/pitch-distance": "^5.1.4",
+    "@tonaljs/pitch-interval": "^6.4.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -29,7 +30,7 @@
     "testEnvironment": "node"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs",
+    "build": "tsdown",
     "test": "jest --coverage"
   }
 }

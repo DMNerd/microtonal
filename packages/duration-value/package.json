@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/duration-value",
-  "version": "4.9.0",
+  "version": "4.9.3",
   "description": "Musical duration values",
   "keywords": [
     "duration-value",
@@ -13,12 +13,13 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "author": "danigb@gmail.com",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

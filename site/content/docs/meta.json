@@ -2,12 +2,16 @@
   "title": "Tonal",
   "pages": [
     "index",
+    "agents",
     "basics",
     "groups",
     "harmony",
+    "voicings",
     "notation",
     "time",
     "dictionaries",
+    "integrations",
+    "ml",
     "utils"
   ]
 }

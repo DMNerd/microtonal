@@ -16,22 +16,34 @@ import {
   PitchCoordinates,
 } from "@tonaljs/pitch";
 
-export type IntervalName = string;
+type MajorableNumber = 2 | 3 | 6 | 7 | 9 | 10 | 13 | 14;
+type MajorableQuality = "d" | "m" | "M" | "A";
+type PerfectableNumber = 1 | 4 | 5 | 8 | 11 | 12 | 15;
+type PerfectableQuality = "d" | "P" | "A";
+type Down = "" | "-";
+
+/**
+ * The common interval names up to 15, up or down, number first as tonal
+ * writes them: "3M", "-5P", "9m"...
+ */
+export type KnownIntervalName =
+  | `${Down}${MajorableNumber}${MajorableQuality}`
+  | `${Down}${PerfectableNumber}${PerfectableQuality}`;
+
+// Any string is still a valid name, since tonal parses more than the known
+// names ("M3", "P-5", "+3M", "dd5", "AA4", "16M"). The known names are there for editors to
+// suggest: `string & {}` keeps them, where a plain `string` would swallow them.
+/**
+ * An interval name. Any string is accepted, quality first too ("M3"); editors
+ * suggest the common names (`KnownIntervalName`): every interval up to 15, up
+ * or down, number first as tonal writes them, such as "3M" or "-5P".
+ */
+export type IntervalName = KnownIntervalName | (string & {});
 export type IntervalLiteral = IntervalName | Pitch | NamedPitch;
 
-type Quality =
-  | "dddd"
-  | "ddd"
-  | "dd"
-  | "d"
-  | "m"
-  | "~"
-  | "M"
-  | "P"
-  | "A"
-  | "AA"
-  | "AAA"
-  | "AAAA";
+// Any number of augmented or diminished: "A", "AA", "d", "ddddd"... and "~"
+// for a mid interval
+type Quality = "m" | "M" | "P" | "~" | `A${string}` | `d${string}`;
 type Type = "perfectable" | "majorable";
 
 export interface Interval extends Pitch, NamedPitch {
@@ -72,11 +84,19 @@ const NoInterval: Interval = Object.freeze({
 
 // shorthand tonal notation (with quality after number)
 // the quality can be left out ("3"), as in EDOs where a sharp is 0 steps
-const INTERVAL_TONAL_REGEX = "([-+]?\\d+)(d{1,4}|m|~|M|P|A{1,4}|)";
+const INTERVAL_TONAL_REGEX = "([-+]?\\d+)(d+|m|~|M|P|A+|)";
 // standard shorthand notation (with quality before number)
-const INTERVAL_SHORTHAND_REGEX = "(AA|A|P|M|m|~|d|dd)([-+]?\\d+)";
+const INTERVAL_SHORTHAND_REGEX = "(A+|P|M|m|~|d+)([-+]?\\d+)";
+// standard notation with the sign first ("-m3")
+const INTERVAL_SIGNED_SHORTHAND_REGEX = "([-+])(A+|P|M|m|~|d+)(\\d+)";
 const REGEX = new RegExp(
-  "^(?:" + INTERVAL_TONAL_REGEX + "|" + INTERVAL_SHORTHAND_REGEX + ")$",
+  "^(?:" +
+    INTERVAL_TONAL_REGEX +
+    "|" +
+    INTERVAL_SHORTHAND_REGEX +
+    "|" +
+    INTERVAL_SIGNED_SHORTHAND_REGEX +
+    ")$",
 );
 
 type IntervalTokens = [string, string];
@@ -99,6 +119,7 @@ const arrowsToUps = (arrows: string): number => {
 };
 
 /**
+ * Split the arrows from an interval name: `[ups, name]`.
  * @private
  */
 export function tokenizeIntervalUps(str: string): [number, string] {
@@ -107,27 +128,43 @@ export function tokenizeIntervalUps(str: string): [number, string] {
 }
 
 /**
- * @private
+ * Split an interval name into `[number, quality]` (both strings). It accepts
+ * the number first ("3M") or the quality first ("M3"). A descending interval
+ * takes its sign before the number ("-3M", "M-3") or before the quality
+ * ("-M3"). Anything that doesn't match gives `["", ""]`.
+ *
+ * @example
+ * tokenizeInterval("3M") // => ["3", "M"]
+ * tokenizeInterval("M3") // => ["3", "M"]
+ * tokenizeInterval("-5P") // => ["-5", "P"]
+ * tokenizeInterval("-P5") // => ["-5", "P"]
  */
 export function tokenizeInterval(str?: IntervalName): IntervalTokens {
   const m = REGEX.exec(`${str}`);
   if (m === null) {
     return ["", ""];
   }
-  return m[1] ? [m[1], m[2]] : [m[4], m[3]];
+  if (m[1]) return [m[1], m[2]];
+  if (m[3]) return [m[4], m[3]];
+  return [m[5] + m[7], m[6]];
 }
 
 const cache = new Map<string, Interval>();
 
 /**
- * Get interval properties. It returns an object with:
+ * Get the Interval object of an interval name ("5P" or "P5"), a pitch object
+ * or an object with a `name`. Invalid input returns an object with
+ * `empty: true` and `name: ""`.
+ *
+ * The properties are:
  *
  * - name: the interval name
  * - num: the interval number
  * - type: 'perfectable' or 'majorable'
  * - q: the interval quality (d, m, M, A)
  * - dir: interval direction (1 ascending, -1 descending)
- * - simple: the simplified number
+ * - simple: the number reduced to an octave or less, keeping the octave
+ *   (8, 15 and 22 are 8, 9 is 2) and the direction
  * - semitones: the size in semitones
  * - chroma: the interval chroma
  *
@@ -135,9 +172,10 @@ const cache = new Map<string, Interval>();
  * @return {Object} the interval properties
  *
  * @example
- * import { interval } from '@tonaljs/core'
- * interval('P5').semitones // => 7
- * interval('m3').type // => 'majorable'
+ * interval("5P").semitones // => 7
+ * interval("P5").name // => "5P"
+ * interval("m3").type // => "majorable"
+ * interval("x").empty // => true
  */
 export function interval(src: IntervalLiteral): Interval {
   return typeof src === "string"
@@ -187,7 +225,8 @@ function parse(fullStr?: string): Interval {
 
   const dir = num < 0 ? -1 : 1;
   const name = (dir < 0 ? "-" : "") + ivlName(ups, Math.abs(num), q);
-  const simple = num === 8 || num === -8 ? num : dir * (step + 1);
+  // Like music21's semi-simple: 15 and 22 reduce to 8, only a unison is 1
+  const simple = dir * (step === 0 && Math.abs(num) > 1 ? 8 : step + 1);
   const oct = Math.floor((Math.abs(num) - 1) / 7);
   const semitones = dir * (SIZES[step] + alt + ups + 12 * oct);
   const chroma = (((dir * (SIZES[step] + alt + ups)) % 12) + 12) % 12;
@@ -211,7 +250,7 @@ function parse(fullStr?: string): Interval {
 }
 
 /**
- * @private
+ * Get the Interval object from its coordinates (`[fifths, octaves]`).
  *
  * The letter steps decide the direction of the interval, even when the sound
  * goes the other way: one letter step up and one semitone down is "2dd". Only
@@ -219,12 +258,17 @@ function parse(fullStr?: string): Interval {
  *
  * @param forceDescending - deprecated, no longer needed: the letter steps
  * already give the direction (it was used for #243)
+ *
+ * @example
+ * coordToInterval([1, 0]).name // => "5P"
+ * coordToInterval([-1, 0]).name // => "-5P"
  */
 export function coordToInterval(
   coord: PitchCoordinates,
   forceDescending?: boolean,
   ups = 0,
 ): Interval {
+  if (!Array.isArray(coord)) return NoInterval;
   const [f, o = 0] = coord;
   // A fifth is 4 letter steps and 7 semitones, an octave 7 and 12
   const steps = f * 4 + o * 7;

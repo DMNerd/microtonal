@@ -11,6 +11,7 @@ describe("Mode", () => {
         setNum: 2773,
         chroma: "101011010101",
         normalized: "101011010101",
+        edo: 12,
         alt: 0,
         triad: "",
         seventh: "Maj7",

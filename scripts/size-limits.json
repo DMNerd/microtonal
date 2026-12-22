@@ -1,0 +1,16 @@
+{
+  "import { Note } from \"tonal\"": 18300,
+  "import { Interval } from \"tonal\"": 11800,
+  "import { Chord } from \"tonal\"": 57600,
+  "import { Scale } from \"tonal\"": 58700,
+  "import { Key } from \"tonal\"": 70600,
+  "import { Progression } from \"tonal\"": 43500,
+  "import { Chart } from \"tonal\"": 48100,
+  "import { Voicing } from \"tonal\"": 88300,
+  "import * as Tonal from \"tonal\"": 171400,
+  "import { get } from \"@tonaljs/note\"": 2400,
+  "import { parse } from \"@tonaljs/ireal\"": 47300,
+  "import { read, events } from \"@tonaljs/midi-file\"": 6500,
+  "import { write, fromEvents } from \"@tonaljs/midi-file\"": 21500,
+  "import { Remi } from \"@tonaljs/tokenizers\"": 30600
+}

@@ -1,5 +1,23 @@
 # @tonaljs/duration-value
 
+## 4.9.3
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+
+## 4.9.2
+
+### Patch Changes
+
+- 1cf932e: The hundred twenty-eighth note has its own shorthand, `"ht"`: it was `"h"`, the half note's, so `DurationValue.get` could never return it by shorthand.
+
+## 4.9.1
+
+### Patch Changes
+
+- 4694a12: - Build `dist/index.js` and `dist/index.d.ts` again, so the `main` and `types` entries of every package resolve. Since the tsdown migration the build wrote `index.cjs` and `index.d.cts` instead, and `require("tonal")` or `import "tonal"` in Node failed with "Cannot find module".
+
 ## 4.9.0
 
 ### Minor Changes

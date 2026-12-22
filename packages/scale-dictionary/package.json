@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/scale-dictionary",
-  "version": "4.8.6",
+  "version": "4.8.17",
   "description": "A dictionary of musical scales",
   "keywords": [],
   "main": "dist/index.js",
@@ -9,8 +9,9 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/scale-type": "4.9.2"
+    "@tonaljs/scale-type": "4.11.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -18,6 +19,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

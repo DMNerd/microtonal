@@ -5,6 +5,36 @@ describe("interval", () => {
   test("tokenize", () => {
     expect(tokenize("-2M")).toEqual(["-2", "M"]);
     expect(tokenize("M-3")).toEqual(["-3", "M"]);
+    expect(tokenize("-M3")).toEqual(["-3", "M"]);
+    expect(tokenize("+M2")).toEqual(["+2", "M"]);
+  });
+
+  test("a sign before the quality", () => {
+    const names = (src: string) =>
+      src
+        .split(" ")
+        .map((s) => interval(s).name)
+        .join(" ");
+    expect(names("-m3 -P5 +M2 -d5 -AA4 -P8 -M9")).toEqual(
+      "-3m -5P 2M -5d -4AA -8P -9M",
+    );
+    expect(interval("-m3")).toEqual(interval("-3m"));
+    expect(interval("-m3")).toEqual(interval("m-3"));
+    expect(interval("-P5").semitones).toBe(-7);
+    expect(interval("-3m").name).toBe("-3m");
+    // names round trip whatever form they're written in
+    for (const name of "-1P -2m -3M -4A -5d -6m -7M -8P -10m -13M".split(" ")) {
+      const ivl = interval(name);
+      const signedQualityFirst = `-${ivl.q}${Math.abs(ivl.num)}`;
+      expect(interval(signedQualityFirst).name).toBe(name);
+    }
+  });
+
+  test("rejects a second sign", () => {
+    for (const name of "-m-3 --m3 -+m3 +-M2 m+-3 -m+3 -M".split(" ")) {
+      expect(interval(name).empty).toBe(true);
+      expect(tokenize(name)).toEqual(["", ""]);
+    }
   });
 
   describe("interval from string", () => {
@@ -59,12 +89,12 @@ describe("interval", () => {
     });
 
     test("rejects malformed intervals", () => {
-      expect(interval("ddd5").empty).toBe(true);
-      expect(interval("AAA5").empty).toBe(true);
+      expect(interval("Pdd5").empty).toBe(true);
+      expect(interval("MAA5").empty).toBe(true);
       expect(interval("garbageP5").empty).toBe(true);
       expect(interval("5Pgarbage").empty).toBe(true);
-      expect(tokenize("ddd5")).toEqual(["", ""]);
-      expect(tokenize("AAA5")).toEqual(["", ""]);
+      expect(tokenize("Pdd5")).toEqual(["", ""]);
+      expect(tokenize("MAA5")).toEqual(["", ""]);
       expect(tokenize("garbageP5")).toEqual(["", ""]);
       expect(tokenize("5Pgarbage")).toEqual(["", ""]);
     });
@@ -80,6 +110,7 @@ describe("interval", () => {
     test("q", () => {
       const q = (str: string) => str.split(" ").map((i) => interval(i).q);
       expect(q("1dd 1d 1P 1A 1AA")).toEqual(["dd", "d", "P", "A", "AA"]);
+      expect(q("4AAAAA ddddd5 AAA5")).toEqual(["AAAAA", "ddddd", "AAA"]);
       expect(q("2dd 2d 2m 2M 2A 2AA")).toEqual([
         "dd",
         "d",
@@ -101,6 +132,7 @@ describe("interval", () => {
       expect(simple("1P 2M 3M 4P")).toEqual([1, 2, 3, 4]);
       expect(simple("8P 9M 10M 11P")).toEqual([8, 2, 3, 4]);
       expect(simple("-8P -9M -10M -11P")).toEqual([-8, -2, -3, -4]);
+      expect(simple("1A 15P 22d -15P 16M")).toEqual([1, 8, 8, -8, 2]);
     });
   });
 

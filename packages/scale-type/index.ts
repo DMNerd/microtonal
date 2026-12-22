@@ -1,5 +1,6 @@
 import {
   EmptyPcset,
+  modes,
   get as pcset,
   Pcset,
   PcsetChroma,
@@ -8,7 +9,7 @@ import {
 } from "@tonaljs/pcset";
 import { edoKey, edoOption, isEdo } from "@tonaljs/pitch";
 import { edoIntervalNames, interval } from "@tonaljs/pitch-interval";
-import data from "./data";
+import data, { FAMILIES } from "./data";
 import microtonalData from "./microtonal-data";
 import temperamentData from "./temperament-data";
 
@@ -18,24 +19,67 @@ import temperamentData from "./temperament-data";
  * - name: the scale name
  * - aliases: alternative list of names
  * - intervals: an array of interval names
+ * - family: the parent scale it's a mode of ("" if it's not a mode of one of
+ *   tonal's families: major, melodic minor, harmonic minor, harmonic major,
+ *   neapolitan major, neapolitan minor, double harmonic major and major
+ *   pentatonic)
+ * - degree: the degree of the parent scale the mode starts on, from 1 (0 if it
+ *   has no family)
  */
 export interface ScaleType extends Pcset {
   readonly name: string;
   readonly aliases: string[];
+  readonly family: string;
+  readonly degree: number;
 }
 
 export const NoScaleType: ScaleType = {
   ...EmptyPcset,
   intervals: [],
   aliases: [],
+  family: "",
+  degree: 0,
 };
 
-type ScaleTypeName = string | PcsetChroma | PcsetNum;
+type Family = { family: string; degree: number };
+const NoFamily: Family = { family: "", degree: 0 };
+const families: Record<PcsetChroma, Family> = Object.create(null);
+FAMILIES.forEach(([ivls, family]) => {
+  modes(ivls.split(" ")).forEach((chroma, i) => {
+    families[chroma] = { family, degree: i + 1 };
+  });
+});
+
+// The names of a dictionary row, after its intervals
+type RowNames<Row> = Row extends readonly [
+  string,
+  ...infer Names extends readonly string[],
+]
+  ? Names[number]
+  : never;
+
+/**
+ * The names and aliases of the scale types in tonal's dictionary, such as
+ * "major", "ionian", "major pentatonic" or "dorian b5".
+ */
+export type KnownScaleTypeName = RowNames<(typeof data)[number]>;
+
+// Any string is still a valid name, since `ScaleType.add` and
+// `ScaleType.addAlias` add new ones and `get` also takes a chroma. The known
+// names are there for editors to suggest: `string & {}` keeps them, where a
+// plain `string` would swallow them.
+/**
+ * A scale type name. Any string is accepted; editors suggest the names and
+ * aliases in tonal's dictionary (`KnownScaleTypeName`), such as "major",
+ * "dorian" or "major pentatonic".
+ */
+export type ScaleTypeName = KnownScaleTypeName | (string & {});
 
 let dictionary: ScaleType[] = [];
 // scales with ups or downs: in 12-EDO they would clash with other scales
 let microtonal: ScaleType[] = [];
-let index: Record<ScaleTypeName, ScaleType> = Object.create(null);
+let index: Record<ScaleTypeName | PcsetChroma | PcsetNum, ScaleType> =
+  Object.create(null);
 let edoCache: Record<string, ScaleType[]> = {};
 let temperaments: Temperament[] = [];
 let temperamentCache: Record<string, ScaleType | undefined> = {};
@@ -48,21 +92,38 @@ export interface Temperament {
   edos: number[];
 }
 
+/**
+ * Get the names of all the scale types in the dictionary, in the dictionary
+ * order.
+ *
+ * @example
+ * ScaleType.names().slice(0, 3); // => ["major pentatonic", "major", "minor"]
+ */
 export function names() {
   return dictionary.map((scale) => scale.name);
 }
 
 /**
- * Given a scale name or chroma, return the scale properties
+ * Get a scale type (a scale without tonic) by its name, alias, chroma or set
+ * number. It returns an empty scale type (`{ empty: true, ... }`) if it's not in
+ * the dictionary. The type has `name`, `aliases` and `intervals`, and `family`
+ * and `degree` when it's a mode of a parent scale like "harmonic major".
+ * To get a scale with notes, use `Scale.get`.
  *
- * @param {string} type - scale name or pitch class set chroma
+ * @param {string | number} type - scale type name or alias, pitch class set
+ * chroma or set number
  * @example
- * import { get } from 'tonaljs/scale-type'
- * get('major') // => { name: 'major', ... }
- * get('porcupine[7]', { edo: 22 }).intervals // => ["1P", "↓2M", ...]
+ * ScaleType.get("major").name; // => "major"
+ * ScaleType.get("ionian").name; // => "major"
+ * ScaleType.get("dorian").intervals; // => ["1P", "2M", "3m", "4P", "5P", "6M", "7m"]
+ * ScaleType.get("101010110101").name; // => "lydian"
+ * ScaleType.get("dorian b5").family; // => "harmonic major"
+ * ScaleType.get("dorian b5").degree; // => 2
+ * ScaleType.get("nonsense").empty; // => true
+ * ScaleType.get("porcupine[7]", { edo: 22 }).intervals; // => ["1P", "↓2M", ...]
  */
 export function get(
-  type: ScaleTypeName,
+  type: ScaleTypeName | PcsetNum,
   options?: Partial<{ edo: number }>,
 ): ScaleType {
   const edo = edoOption(options);
@@ -74,33 +135,40 @@ export function get(
 }
 
 /**
- * @deprecated
- * @use ScaleType.get
+ * @deprecated Use ScaleType.get instead.
  */
 export const scaleType = get;
 
 /**
- * Return a list of all scale types
+ * Get a copy of the list of all scale types in the dictionary.
+ *
+ * @example
+ * ScaleType.all().length; // => 110
+ * ScaleType.all()[0].name; // => "major pentatonic"
  */
 export function all() {
   return dictionary.slice();
 }
 
 /**
- * @deprecated
- * @use ScaleType.all
+ * @deprecated Use ScaleType.all instead.
  */
 export const entries = all;
 
 /**
- * Keys used to reference scale types
+ * Get every key that `ScaleType.get` accepts: names, aliases, chromas and set
+ * numbers (as strings).
+ *
+ * @example
+ * ScaleType.keys().slice(0, 3); // => ["2217", "2218", "2225"]
  */
 export function keys() {
   return Object.keys(index);
 }
 
 /**
- * Clear the dictionary
+ * Remove every scale type from the dictionary, to define your own with
+ * `ScaleType.add`. It changes the dictionary for the whole program.
  */
 export function removeAll() {
   dictionary = [];
@@ -169,6 +237,7 @@ function temperamentIn(name: string, edo: number): ScaleType | undefined {
     const intervals = mosIntervals(t, edo);
     temperamentCache[key] = intervals && {
       ...pcset(intervals, { edo }),
+      ...NoFamily,
       name,
       intervals,
       aliases: [],
@@ -207,20 +276,31 @@ function isBrighter(a: number[], b: number[]): boolean {
 }
 
 /**
- * Add a scale into dictionary
- * @param intervals
- * @param name
- * @param aliases
+ * Add a scale type to the dictionary, so `ScaleType.get` and `Scale.get` know
+ * it, and return it. It changes the dictionary for the whole program.
+ *
+ * @param intervals - the interval names, like `["1P", "2M", "3M"]`
+ * @param name - the scale type name
+ * @param aliases - other names for the scale type
+ *
+ * @example
+ * ScaleType.add(["1P", "2M", "3M", "5P"], "my tetra", ["tetra"]).name; // => "my tetra"
+ * Scale.get("C tetra").notes; // => ["C", "D", "E", "G"]
  */
 export function add(
   intervals: string[],
   name: string,
   aliases: string[] = [],
 ): ScaleType {
-  const scale = { ...pcset(intervals), name, intervals, aliases };
+  const set = pcset(intervals);
+  const microtonalScale =
+    Array.isArray(intervals) && intervals.some((ivl) => interval(ivl).ups);
+  // a scale with ups or downs belongs to no 12-EDO family
+  const family = (!microtonalScale && families[set.chroma]) || NoFamily;
+  const scale = { ...set, name, intervals, aliases, ...family };
   edoCache = {};
   index[scale.name] = scale;
-  if (intervals.some((ivl) => interval(ivl).ups)) {
+  if (microtonalScale) {
     microtonal.push(scale);
   } else {
     dictionary.push(scale);
@@ -231,14 +311,26 @@ export function add(
   return scale;
 }
 
+/**
+ * Add an alias (another name) to a scale type of the dictionary, so
+ * `ScaleType.get` and `Scale.get` accept it. It changes the dictionary for the
+ * whole program.
+ *
+ * @param scale - a scale type, as returned by `ScaleType.get`
+ * @param alias - the new name
+ *
+ * @example
+ * ScaleType.addAlias(ScaleType.get("major"), "ionian mode");
+ * Scale.get("C ionian mode").notes; // => ["C", "D", "E", "F", "G", "A", "B"]
+ */
 export function addAlias(scale: ScaleType, alias: string) {
   index[alias] = scale;
 }
 
-data.forEach(([ivls, name, ...aliases]: string[]) =>
+data.forEach(([ivls, name, ...aliases]: readonly string[]) =>
   add(ivls.split(" "), name, aliases),
 );
-microtonalData.forEach(([ivls, name, ...aliases]: string[]) =>
+microtonalData.forEach(([ivls, name, ...aliases]: readonly string[]) =>
   add(ivls.split(" "), name, aliases),
 );
 temperamentData.forEach(([name, size, generator, periods, edos]) =>

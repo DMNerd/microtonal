@@ -1,0 +1,210 @@
+[
+  {
+    "slug": "chord-finder",
+    "title": "Chord finder",
+    "description": "Play or type some notes to get the chord name, or type a chord symbol to get its notes.",
+    "docs": [
+      {
+        "title": "Chords",
+        "url": "/docs/groups/chords"
+      },
+      {
+        "title": "Chord detection",
+        "url": "/docs/groups/chord-detection"
+      }
+    ]
+  },
+  {
+    "slug": "scale-chords",
+    "title": "Scale chords",
+    "description": "Pick a tonic and any of 92 scales to see the chord on each degree (triads, sevenths, or chords stacked in fourths or seconds), or browse every chord on each degree: the chords to choose from, filtered by type.",
+    "docs": [
+      {
+        "title": "Scales",
+        "url": "/docs/groups/scales"
+      },
+      {
+        "title": "Scale dictionary",
+        "url": "/docs/dictionaries/scale-types"
+      }
+    ]
+  },
+  {
+    "slug": "key-explorer",
+    "title": "Key explorer",
+    "description": "Click a key on the circle of fifths to get its signature, scale and chords: diatonic chords with their functions, secondary and substitute dominants with their ii, chord scales, and the related keys. Major and the three minor scales.",
+    "docs": [
+      {
+        "title": "Keys",
+        "url": "/docs/harmony/keys"
+      },
+      {
+        "title": "Progressions",
+        "url": "/docs/harmony/progressions"
+      }
+    ]
+  },
+  {
+    "slug": "chart-reader",
+    "title": "Chart reader",
+    "description": "Paste a chord chart with sections, repeats, endings and D.S. al Coda to see the form as it's played, bar by bar, and read every symbol: notes, family, complexity and roman numerals in a key, with applied dominants. Transpose it and play it.",
+    "docs": [
+      {
+        "title": "Chord charts",
+        "url": "/docs/harmony/charts"
+      },
+      {
+        "title": "Chords",
+        "url": "/docs/groups/chords"
+      },
+      {
+        "title": "Progressions",
+        "url": "/docs/harmony/progressions"
+      },
+      {
+        "title": "Roman numerals",
+        "url": "/docs/notation/roman-numerals"
+      }
+    ]
+  },
+  {
+    "slug": "scale-families",
+    "title": "Scale families",
+    "description": "The seven modes of the major, melodic minor, harmonic minor and other scale families, side by side, and which of them fit a chord.",
+    "docs": [
+      {
+        "title": "Scale dictionary",
+        "url": "/docs/dictionaries/scale-types"
+      },
+      {
+        "title": "Scales",
+        "url": "/docs/groups/scales"
+      }
+    ]
+  },
+  {
+    "slug": "scale-harmonizer",
+    "title": "Scale harmonizer",
+    "description": "Add voices in thirds, sixths or tenths that stay in a scale to a melody, and see how consonant each interval is.",
+    "docs": [
+      {
+        "title": "Scales",
+        "url": "/docs/groups/scales"
+      },
+      {
+        "title": "Intervals",
+        "url": "/docs/basics/intervals"
+      }
+    ]
+  },
+  {
+    "slug": "voicings",
+    "title": "Voicings",
+    "description": "Voice a chord progression for piano: how many voices, which tensions, who plays the bass, rootless and So What templates, drop 2 and spread. Each chord led smoothly from the one before.",
+    "docs": [
+      {
+        "title": "Voicings",
+        "url": "/docs/voicings/voicings"
+      },
+      {
+        "title": "Voice leading",
+        "url": "/docs/voicings/leading"
+      }
+    ]
+  },
+  {
+    "slug": "rhythm-patterns",
+    "title": "Rhythm patterns",
+    "description": "Draw a rhythm on a circle, or pick a clave or a Euclidean rhythm, and see why some rhythms recur around the world: evenness, rhythmic oddity, deepness, off-beatness and distances, from Toussaint's The Geometry of Musical Rhythm. Lay it over a meter (6/8, 2+2+3/8) to hear its pulses, and play it with drums.",
+    "docs": [
+      {
+        "title": "Rhythm patterns",
+        "url": "/docs/time/patterns"
+      },
+      {
+        "title": "Time",
+        "url": "/docs/time/time"
+      }
+    ]
+  },
+  {
+    "slug": "note-patterns",
+    "title": "Note patterns",
+    "description": "Play arpeggios and melodic sequences over a chord chart, with its repeats and sections: an arpeggio order or a cell of indexes, over each chord's voicing, its chord tones or the scale, kept in a register and put on a rhythm.",
+    "docs": [
+      {
+        "title": "Note patterns",
+        "url": "/docs/time/note-patterns"
+      },
+      {
+        "title": "Chord charts",
+        "url": "/docs/harmony/charts"
+      },
+      {
+        "title": "Chord voicings",
+        "url": "/docs/voicings/voicings"
+      },
+      {
+        "title": "Rhythm patterns",
+        "url": "/docs/time/patterns"
+      }
+    ]
+  },
+  {
+    "slug": "walking-bass",
+    "title": "Walking bass",
+    "description": "Paste a chord chart to get a walking bass line: targets on each chord, approach notes into the next one, two-feel in the head, with a ride to play along.",
+    "docs": [
+      {
+        "title": "Chords",
+        "url": "/docs/groups/chords"
+      },
+      {
+        "title": "Scales",
+        "url": "/docs/groups/scales"
+      },
+      {
+        "title": "Notes",
+        "url": "/docs/basics/notes"
+      },
+      {
+        "title": "Chord charts",
+        "url": "/docs/harmony/charts"
+      }
+    ]
+  },
+  {
+    "slug": "reharmonizer",
+    "title": "Reharmonizer",
+    "description": "Paste a chart and reharmonize it: the original on top with what each chord does in its key (read for each chord, so a bridge in another key gets that key's substitutes), and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.",
+    "docs": [
+      {
+        "title": "Keys",
+        "url": "/docs/harmony/keys"
+      },
+      {
+        "title": "Chords",
+        "url": "/docs/groups/chords"
+      },
+      {
+        "title": "Scales",
+        "url": "/docs/groups/scales"
+      }
+    ]
+  },
+  {
+    "slug": "song-roadmap",
+    "title": "Song roadmap",
+    "description": "Paste an iReal Pro link, a whole playlist, or a chart, and see the song as a roadmap: its key areas over time, the pivot chords between them, the named progressions (ii–V–I, turnarounds, the backdoor…) and every chord's numeral in its own key. A playlist shows every song at a glance, the odd ones first.",
+    "docs": [
+      {
+        "title": "Progressions",
+        "url": "/docs/harmony/progressions"
+      },
+      {
+        "title": "Chord charts",
+        "url": "/docs/harmony/charts"
+      }
+    ]
+  }
+]

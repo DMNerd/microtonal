@@ -104,27 +104,13 @@ See [Notes and intervals](#notes-and-intervals) and
 ## Status
 
 Developed on the `main` branch. Last synced with upstream Tonal `main` at
-[`a1b98c3`](https://github.com/tonaljs/tonal/commit/a1b98c3c) (2026-10-01).
-Upstream fixes cherry-picked since then (2026-12-22), with arrows kept:
-
-- `distance` and `Interval.add`/`subtract`: the written letters decide the
-  direction (`C4` to `B#3` is `-2d`), and between pitch classes the interval
-  is always simple (`C` to `Cb` is `1d`, was `8d`) (#516, #521).
-- `Interval.get`: perfect intervals can't be major or minor (`"5M"` is empty)
-  (#549).
-- `Note.get` reads the octave as a number (`C04` is `C4`, `C-` isn't a
-  note); `simplify` keeps the octave outside the MIDI range;
-  `sortedUniqNames` removes enharmonic duplicates (#523, #543, #557, #559).
-- `Midi`: `toMidi("")` is `null`, `chroma` below 0, `pcset` and
-  `pcsetNearest` with negative and decimal numbers (#520, #569, #570).
-- `Pcset`: only whole numbers are set numbers; `Range.numeric` with
-  fractional bounds no longer hangs (#537, #545).
-- Chord types: `maj#11` is the major seventh sharp eleventh, `ø7` the
-  half-diminished seventh (#661, #681).
-
-Not picked, because they need upstream features the fork doesn't have yet:
-the `b5` aliases fix (#568, needs chart chord symbols) and "no public
-function throws" (#602, #604).
+[`59f6cab`](https://github.com/tonaljs/tonal/commit/59f6cab9) (2026-12-18).
+That merge brings upstream's chord charts, musical time and note patterns
+(`Chart`, `Time`, `Pattern`), chart chord symbols (`C7(b9,#11)`, chord family
+and complexity), applied roman numerals (`V7/V`), `Key.detect`, consonance and
+the rule that no public function throws. The fork's arrows, mids and `edo`
+options work in the modules it had converted; the new ones are 12-TET (see
+[Not converted](#not-converted)).
 
 1. **Core pitch model** — _done_ (`pitch`, `pitch-note`, `pitch-interval`,
    `pitch-distance`, plus the `note` and `interval` helpers). See
@@ -188,7 +174,10 @@ caches), `Pcset` normalization (keep the in-place scan that works in any EDO),
 and the browser bundle (rebuild it). Upstream tests that count dictionary
 entries or snapshot exports may need their numbers updated; any change in
 behaviour goes in [Deliberate differences](#deliberate-differences-from-upstream).
-Then update the last sync commit above.
+Then update the last sync commit above. Tests run on the TypeScript sources:
+`vitest.config.ts` points every `@tonaljs/*` name at its folder, so a test
+never picks up a stale `dist/` or two copies of a module with separate EDO
+settings.
 
 ### Releasing
 
@@ -208,6 +197,10 @@ Then commit the version bump and tag it (`git tag microtonal@<version>`).
 Versions follow semver for this package alone, unrelated to Tonal's versions.
 
 ### Implemented so far
+
+To see what tonal can do, try the [apps](https://tonaljs.github.io/tonal/apps/): a chord finder, scale chords, a key explorer, voicings and more, each showing the tonal calls behind it.
+
+Using a coding agent? Point it to [llms.txt](https://tonaljs.github.io/tonal/llms.txt): it links to a [guide for agents](https://tonaljs.github.io/tonal/docs/agents/) and to [every function with its signature](https://tonaljs.github.io/tonal/llms-api.txt), which is also in the npm package as `node_modules/tonal/llms-api.txt`.
 
 #### Notes and intervals
 
@@ -630,23 +623,15 @@ Chord.detect(["C", "E", "G"], { edo: 31 }); // => ["CM", …]
   `E↓m` is E downminor and `↓Em` is ↓E minor. Inversions keep their ups, and
   `Chord.transpose("Cm", "↓2M")` => `"↓Dm"`.
 
-**Detection ranking (changed from upstream).** Upstream Tonal lists every
-chord rooted on the bass before any inversion, so a plain first-inversion C
-major, `detect(["E", "C", "G"])`, came out as `["Em#5", "CM/E"]`. The fork
-ranks by how common the chord type is, with half a step of penalty for an
-inversion, and now returns `["CM/E", "Em#5"]`.
-
-`ChordType.tier(type)` gives the ranking tier, taken from the sections of
-Tonal's own chord list:
+**Detection ranking.** Results are in upstream's order. `ChordType.tier(type)`
+gives how common a chord type is, taken from the sections of Tonal's own
+chord list, for apps that sort chords themselves:
 
 - 0: the named major, minor, diminished, dominant and suspended chords, and
   the microtonal chords
 - 1: the other named chords (`5`, `aug`, `m#5`, `maj7#5`, `maj9#11`) and
   chords added with `ChordType.add`
 - 2: the unnamed "legacy" chords (`7no5`, `Madd9`, `7#5`…)
-
-Results sort by tier, plus 0.5 for inversions; ties keep upstream's order. No
-upstream test changed: they only cover cases where both orders agree.
 
 #### Scales
 
@@ -793,16 +778,21 @@ These stay 12-TET: `Note.freq`/`Note.midi` (use `Note.edoFreq`/`Note.edoMidi`),
 `Range.numeric`, `voicing`, `voice-leading` and
 `voicing-dictionary`, `Pcset.chromas()`, the `chroma`/`setNum` fields of
 `Chord.get`, `Scale.get` and the dictionaries (use `forEdo` or
-`Pcset.get(…, { edo })`), and the Greek `mode` dictionary. Chord symbols with
+`Pcset.get(…, { edo })`), the Greek `mode` dictionary, and the modules added upstream after the fork
+(`chart`, `time`, `pattern`, `harmony`, `events`, `beat-map`, `Key.detect`,
+chord family and complexity, consonance, the iReal and MIDI file
+integrations). Chord symbols with
 an upped root followed by a type starting with `b` (`↓Cb9sus`) don't parse,
 the same ambiguity upstream has with `Cb9sus`.
 
 #### 12-TET compatibility
 
-Every upstream test still passes. Upstream fixes are merged in as they land
-(see [Status](#status) for the last sync); the upstream `maj11` chord type is
-named, so it ranks with the core chords in detection. The only changes to them add the new `ups: 0`
-and `edo: 12` fields to expected property objects and snapshots. Legacy
+Upstream tests pass, apart from the
+[deliberate differences](#deliberate-differences-from-upstream) below, which
+change a few expected values (each marked with a comment in the test).
+Upstream fixes are merged in as they land (see [Status](#status) for the last
+sync). Other changes to upstream tests add the new `ups: 0` and `edo: 12`
+fields to expected property objects and snapshots. Legacy
 properties such as `chroma`, `midi`, `height`, `semitones` and `freq` stay
 12-TET; they treat an up or down as one semitone, which is its size in
 12-EDO.
@@ -811,17 +801,22 @@ properties such as `chroma`, `midi`, `height`, `semitones` and `freq` stay
 
 Behaviour that changes even for plain 12-TET input:
 
-- **Chord detection ranking**: common chords in inversion come before rare
-  chords in root position (`E C G` => `CM/E` first, upstream: `Em#5`). See
-  [Chord detection and chords](#chord-detection-and-chords).
 - **Quartal triad**: the three-note quartal voicing `1P 4P 7m` is added as
   "quartal triad" (`7sus4no5`; upstream only has the four-note `quartal`), so
-  the dictionary has 108 chords. It ranks with the less common named chords,
-  so `C F Bb` still detects `Fsus4/C` first, with `C7sus4no5` added last.
+  the dictionary has 116 chords. `C F Bb` detects `Fsus4/C`, `Bbsus2/C` and
+  then `C7sus4no5`, and scale chords stacked in fourths find it where
+  upstream finds no chord (C major has `D7sus4no5`).
 - **Kite's chord names**: `Chord.get` and `ChordType.get` also read chord
   names built from a known type with added notes and alterations, which
-  upstream returns empty: `Chord.get("C(b5)")` is `C E Gb`, `Chord.get("C,9")`
-  is the add9 chord. See [Chord types](#chord-types).
+  upstream returns empty: `Chord.get("C,9")` is the add9 chord,
+  `Chord.get("C7(b2)")` is `C Db G Bb`. Tonal's own symbols and chart symbols
+  are tried first, so a name Tonal reads keeps Tonal's meaning
+  (`C7(b9)` is upstream's). Some symbols upstream lists as invalid are Kite
+  names here (`C7sus3`, `C79`, `C7(b11)`, `C(5)`). Pass `{ kite: false }` to
+  `Chord.get`, `Chord.getChord` or `ChordType.get` to read Tonal's symbols
+  only; chart and iReal parsing do, so `C-7b511` is still an unknown chord
+  in a chart. Roman numerals read them too (`V65` in C is `G65`, upstream:
+  no chord).
 - **Intervals without a quality**: `Interval.get("3")` is a major third
   (upstream: empty), as Kite writes intervals in EDOs where a sharp is 0
   steps.
@@ -845,4 +840,6 @@ upstream stays simple; only `@dmnerd/microtonal` is published.
 
 [MIT License](docs/LICENSE). This fork is based on
 [Tonal](https://github.com/tonaljs/tonal), copyright (c) 2015 danigb and the
-Tonal contributors, and keeps its copyright and license notice.
+Tonal contributors, and keeps its copyright and license notice. The code of
+upstream's docs site and its apps (`site/`) is
+[AGPL-3.0](site/LICENSE); it isn't part of the published package.

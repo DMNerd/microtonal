@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/roman-numeral",
-  "version": "4.9.1",
+  "version": "4.10.4",
   "description": "Parse and properties of roman numeral strings",
   "keywords": [
     "roman-numeral",
@@ -15,11 +15,12 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord-type": "5.1.1",
-    "@tonaljs/pitch": "5.0.2",
-    "@tonaljs/pitch-interval": "6.1.0",
-    "@tonaljs/pitch-note": "6.1.0"
+    "@tonaljs/chord-type": "5.5.0",
+    "@tonaljs/pitch": "5.0.5",
+    "@tonaljs/pitch-interval": "6.4.2",
+    "@tonaljs/pitch-note": "6.2.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -27,6 +28,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

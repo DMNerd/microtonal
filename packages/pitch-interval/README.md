@@ -59,3 +59,7 @@ A unison, fourth, fifth or octave can't be major or minor, and a second, third, 
 interval("5m").empty; // => true
 interval("2P").empty; // => true
 ```
+
+## Types
+
+`IntervalName` accepts any string, and lists the common names so editors can suggest them: every interval up to 15, up or down, number first as tonal writes them, such as `3M` or `-5P` (`KnownIntervalName`). Quality first (`M3`) is accepted too, but not suggested; a descending one takes its sign before the number or before the quality (`P-5` and `-P5` are both `-5P`).

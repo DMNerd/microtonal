@@ -5,10 +5,12 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 
 export default [
   {
-    files: ["packages/**/*.ts"],
+    files: ["packages/**/*.ts", "integrations/**/*.ts", "ml/**/*.ts"],
     ignores: [
       "node_modules/",
       "packages/**/dist/*",
+      "integrations/**/dist/*",
+      "ml/**/dist/*",
     ],
 
     languageOptions: {

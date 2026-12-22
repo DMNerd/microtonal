@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/scale-type",
-  "version": "4.9.2",
+  "version": "4.11.0",
   "description": "A dictionary of musical scales",
   "keywords": [
     "scale",
@@ -15,10 +15,11 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pcset": "4.10.1",
-    "@tonaljs/pitch": "5.0.2",
-    "@tonaljs/pitch-interval": "6.1.0"
+    "@tonaljs/pcset": "4.10.9",
+    "@tonaljs/pitch": "5.0.5",
+    "@tonaljs/pitch-interval": "6.4.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -26,6 +27,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

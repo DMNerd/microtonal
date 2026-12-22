@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/pcset",
-  "version": "4.10.1",
+  "version": "4.10.9",
   "description": "Functions to work with midi numbers",
   "keywords": [
     "note",
@@ -15,12 +15,13 @@
     "dist"
   ],
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "dependencies": {
-    "@tonaljs/collection": "4.9.0",
-    "@tonaljs/pitch": "5.0.2",
-    "@tonaljs/pitch-distance": "5.0.5",
-    "@tonaljs/pitch-interval": "6.1.0",
-    "@tonaljs/pitch-note": "6.1.0"
+    "@tonaljs/collection": "4.9.4",
+    "@tonaljs/pitch": "5.0.5",
+    "@tonaljs/pitch-distance": "5.1.4",
+    "@tonaljs/pitch-interval": "6.4.2",
+    "@tonaljs/pitch-note": "6.2.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
@@ -28,6 +29,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown index.ts --sourcemap --dts --format esm,cjs"
+    "build": "tsdown"
   }
 }

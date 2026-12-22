@@ -4,7 +4,14 @@ type Midi = number;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isMidi(arg: any): arg is Midi {
-  return +arg >= 0 && +arg <= 127;
+  // only numbers and numeric strings: `+""`, `+null` or `+[]` would give 0
+  const n =
+    typeof arg === "string" && arg.trim() !== ""
+      ? +arg
+      : typeof arg === "number"
+        ? arg
+        : NaN;
+  return n >= 0 && n <= 127;
 }
 
 /**
@@ -124,7 +131,7 @@ export function midiToNoteName(midi: number, options: ToNoteNameOptions = {}) {
   if (isNaN(midi) || midi === -Infinity || midi === Infinity) return "";
   midi = Math.round(midi);
   const pcs = options.sharps === true ? SHARPS : FLATS;
-  const pc = pcs[midi % 12];
+  const pc = pcs[((midi % 12) + 12) % 12];
   if (options.pitchClass) {
     return pc;
   }
@@ -132,8 +139,12 @@ export function midiToNoteName(midi: number, options: ToNoteNameOptions = {}) {
   return pc + o;
 }
 
+/**
+ * Get the pitch class of a midi number, from 0 up to (not including) 12.
+ * A decimal midi number keeps its fraction: `chroma(61.5)` is `1.5`.
+ */
 export function chroma(midi: number): number {
-  return midi % 12;
+  return ((midi % 12) + 12) % 12;
 }
 
 function pcsetFromChroma(chroma: string): number[] {
@@ -145,16 +156,21 @@ function pcsetFromChroma(chroma: string): number[] {
 
 function pcsetFromMidi(midi: number[]): number[] {
   return midi
-    .map(chroma)
+    .filter((n) => Number.isFinite(n))
+    .map((n) => chroma(Math.round(n)))
     .sort((a, b) => a - b)
     .filter((n, i, a) => i === 0 || n !== a[i - 1]);
 }
 
 /**
- * Given a list of midi numbers, returns the pitch class set (unique chroma numbers)
- * @param midi
+ * Given a list of midi numbers, returns the pitch class set: the unique
+ * pitch classes (whole numbers from 0 to 11), sorted.
+ * Decimal midi numbers are rounded to the nearest note first, and numbers that
+ * aren't finite are ignored.
+ * @param notes - a list of midi numbers or a chroma string (e.g. "100100100101")
  * @example
- *
+ * Midi.pcset([62, 63, 60, 65, 70, 72]); // => [0, 2, 3, 5, 10]
+ * Midi.pcset([60.4, 64, 67.6]); // => [0, 4, 8]
  */
 export function pcset(notes: number[] | string): number[] {
   return Array.isArray(notes) ? pcsetFromMidi(notes) : pcsetFromChroma(notes);
@@ -171,14 +187,20 @@ export function pcset(notes: number[] | string): number[] {
 export function pcsetNearest(notes: number[] | string) {
   const set = pcset(notes);
   return (midi: number): number | undefined => {
-    const ch = chroma(midi);
-    for (let i = 0; i < 12; i++) {
-      const chUp = (ch + i) % 12;
-      const chDown = (ch - i + 12) % 12;
-      if (set.includes(chUp)) return midi + i;
-      if (set.includes(chDown)) return midi - i;
+    if (!isFinite(midi)) return undefined;
+    let nearest: number | undefined;
+    for (const pc of set) {
+      // the closest midi note with this pitch class (6 semitones away goes up)
+      const note = pc + 12 * Math.round((midi - pc) / 12);
+      if (
+        nearest === undefined ||
+        Math.abs(note - midi) < Math.abs(nearest - midi) ||
+        (Math.abs(note - midi) === Math.abs(nearest - midi) && note > nearest)
+      ) {
+        nearest = note;
+      }
     }
-    return undefined;
+    return nearest;
   };
 }
 

@@ -50,7 +50,13 @@ Pcset.get(2688);
 Pcset.get("101010000000");
 ```
 
-Several shorthands (`num`, `chroma`, intervals`) are provided:
+A set number must be a whole number from 0 to 4095 (in 12-EDO). Any other number gives the empty set:
+
+```js
+Pcset.get(2.5).empty; // => true
+```
+
+Several shorthands (`num`, `chroma`, `intervals`) are provided:
 
 ```js
 Pcset.chroma(["c", "d", "e"]); //=> "101010000000"

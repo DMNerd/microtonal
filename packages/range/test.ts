@@ -11,11 +11,28 @@ describe("tonal-range", () => {
       expect(numeric(["C4"])).toEqual([60]);
     });
 
+    test("empty note names are not valid", () => {
+      expect(numeric(["C4", ""])).toEqual([]);
+      expect(numeric(["C4", " ", "E4"])).toEqual([]);
+      expect(chromatic(["C4", ""])).toEqual([]);
+    });
+
     test("note in midi numbers", () => {
       expect(numeric([0, 10])).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
       expect(numeric([10, 0])).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
       expect(numeric([5, 0])).toEqual([5, 4, 3, 2, 1, 0]);
       expect(numeric([10, 5])).toEqual([10, 9, 8, 7, 6, 5]);
+    });
+
+    test("fractional midi numbers do not hang", () => {
+      expect(numeric([60, 62.5])).toEqual([60, 61, 62]);
+      expect(numeric([62.5, 60])).toEqual([62.5, 61.5, 60.5]);
+      expect(chromatic([59.96, 62])).toEqual(["C4", "Db4", "D4"]);
+    });
+
+    test("infinite numbers are not valid", () => {
+      expect(numeric([Infinity, 60])).toEqual([]);
+      expect(numeric([60, -Infinity])).toEqual([]);
     });
 
     test("negative numbers are allowed", () => {

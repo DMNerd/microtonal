@@ -404,9 +404,9 @@ export function sortedNames(
 }
 
 export function sortedUniqNames(notes: any[]): string[] {
-  return sortedNames(notes, ascending).filter(
-    (n, i, a) => i === 0 || n !== a[i - 1],
-  );
+  // Enharmonic notes (C4, B#3) have the same height, so the copies of a name
+  // are not always next to each other after sorting.
+  return Array.from(new Set(sortedNames(notes, ascending)));
 }
 
 /**
@@ -451,12 +451,13 @@ export const simplify = (
       ? spellInEdo(note, edo, leansFlat(note) ? "flat" : "sharp")
       : "";
   }
-  return keepUps(note, (base) =>
-    midiToNoteName(base.midi || base.chroma, {
+  return keepUps(note, (base) => {
+    const hasOctave = base.oct !== undefined;
+    return midiToNoteName(hasOctave ? base.height : base.chroma, {
       sharps: base.alt > 0,
-      pitchClass: base.midi === null,
-    }),
-  );
+      pitchClass: !hasOctave,
+    });
+  });
 };
 /**
  * Get enharmonic of a note

@@ -94,8 +94,8 @@ Tonal:
   Tonal's half-diminished chord.
 - **Many arrows** are repeated (`↑↑↑↑`); Kite's shorthand for four or more
   (`v>`, `>`) is not used.
-- **11th and 13th chords**: a bare `C11` or `C13` is Tonal's chord, without
-  the 3rd or the 11th. With arrows, added notes or alterations (`C↑11`,
+- **11th and 13th chords**: a bare `C11`, `C13` or `CM13` is Tonal's chord,
+  without the 3rd or the 11th. With arrows, added notes or alterations (`C↑11`,
   `C↓M13`) they have every lower degree, as Kite defines them.
 
 See [Notes and intervals](#notes-and-intervals) and
@@ -104,8 +104,10 @@ See [Notes and intervals](#notes-and-intervals) and
 ## Status
 
 Developed on the `main` branch. Last synced with upstream Tonal `main` at
-[`59f6cab`](https://github.com/tonaljs/tonal/commit/59f6cab9) (2026-12-18).
-That merge brings upstream's chord charts, musical time and note patterns
+[`dd6af1a`](https://github.com/tonaljs/tonal/commit/dd6af1ae) (6.20.1,
+2026-12-23), which adds the `M9`, `M13`, `ma9` and `Δ7` chord symbols and
+fixes `Note.enharmonic` octaves and `RhythmPattern.euclid`. The merge before
+it brought upstream's chord charts, musical time and note patterns
 (`Chart`, `Time`, `Pattern`), chart chord symbols (`C7(b9,#11)`, chord family
 and complexity), applied roman numerals (`V7/V`), `Key.detect`, consonance and
 the rule that no public function throws. The fork's arrows, mids and `edo`
@@ -511,7 +513,7 @@ top of any Tonal chord type:
   Alterations may come before more added notes: `C↓(↓5)7`, `C6(↓5)9`.
 - Kite's short chord types are read after an arrow or with added or altered
   notes: `4` and `2` (suspended, `C↓4`, `C4(b5)`), `a`, `a7`, `d` and `d7`
-  (`C↑a`, `C↓a7`, `C↓d`, `Cd,7`), `M9` and `M13`. A bare `C4` or `C2` stays
+  (`C↑a`, `C↓a7`, `C↓d`, `Cd,7`). A bare `C4` or `C2` stays
   Tonal's quartal or add9 chord.
 - With arrows, added notes or alterations, 11th and 13th chords have every
   lower degree, as Kite defines them (Tonal's `11` has no 3rd and its `13` no

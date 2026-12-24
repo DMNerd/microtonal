@@ -1,4 +1,4 @@
-# tonal 6.20.0 API
+# tonal 6.20.1 API
 
 Every public function of the `tonal` npm package, generated from its
 TypeScript source. One entry per function: the signature, then a one-line
@@ -719,8 +719,8 @@ ChordType.add(intervals: string[], aliases: string[], fullName?: string): void
 
 ChordType.addAlias(chord: ChordType, alias: string): void
   Add an alias (another symbol) to a chord type of the dictionary, so `ChordType.get` and `Chord.get` accept it. It changes the dictionary for the whole program.
-  ChordType.addAlias(ChordType.get("maj7"), "Δ7");
-  Chord.get("CΔ7").notes; // => ["C", "E", "G", "B"]
+  ChordType.addAlias(ChordType.get("maj7"), "7M");
+  Chord.get("C7M").notes; // => ["C", "E", "G", "B"]
 
 ChordType.addFromRatios(ratios: string[], aliases: string[], fullName: string): void
   Add a chord defined by frequency ratios, built in each EDO from the nearest steps (not in 12-EDO, which keeps the traditional dictionary)

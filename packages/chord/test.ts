@@ -16,6 +16,24 @@ describe("tonal-chord", () => {
     expect(Chord.get("Bø7").symbol).toEqual("Bø7");
     expect(Chord.get("F#ø7/C").notes).toEqual(["C", "E", "F#", "A"]);
   });
+  test("the spellings of a major seventh also work for 9, 11 and 13", () => {
+    for (const spelling of ["maj", "Maj", "ma", "M", "Δ", "^"]) {
+      for (const number of ["9", "11", "13"]) {
+        const { notes, symbol } = Chord.get("C" + spelling + number);
+        expect(notes, symbol).toEqual(Chord.get("Cmaj" + number).notes);
+        expect(symbol).toEqual("C" + spelling + number);
+      }
+    }
+    expect(Chord.get("CM9").notes).toEqual(["C", "E", "G", "B", "D"]);
+    expect(Chord.get("FM13/A").notes).toEqual(["A", "C", "E", "G", "D", "F"]);
+  });
+  test("Δ7 is the major seventh, like Δ", () => {
+    expect(Chord.get("CΔ7").notes).toEqual(["C", "E", "G", "B"]);
+    expect(Chord.get("CΔ7").symbol).toEqual("CΔ7");
+    expect(Chord.get("BbΔ7/D").notes).toEqual(["D", "F", "A", "Bb"]);
+    expect(Chord.get("CΔ7#11").notes).toEqual(Chord.get("CΔ#11").notes);
+    expect(Chord.get("CΔ7sus4").notes).toEqual(["C", "F", "G", "B"]);
+  });
   test("tokenize", () => {
     expect(Chord.tokenize("Cmaj7")).toEqual(["C", "maj7", ""]);
     expect(Chord.tokenize("c7")).toEqual(["C", "7", ""]);
@@ -54,7 +72,7 @@ describe("tonal-chord", () => {
         rootDegree: 1,
         setNum: 2193,
         type: "major seventh",
-        aliases: ["maj7", "Δ", "ma7", "M7", "Maj7", "^7"],
+        aliases: ["maj7", "Δ", "Δ7", "ma7", "M7", "Maj7", "^7"],
         chroma: "100010010001",
         intervals: ["1P", "3M", "5P", "7M"],
         normalized: "100010010001",
@@ -76,7 +94,7 @@ describe("tonal-chord", () => {
         rootDegree: 2,
         setNum: 2193,
         type: "major seventh",
-        aliases: ["maj7", "Δ", "ma7", "M7", "Maj7", "^7"],
+        aliases: ["maj7", "Δ", "Δ7", "ma7", "M7", "Maj7", "^7"],
         chroma: "100010010001",
         intervals: ["3M", "5P", "7M", "8P"],
         normalized: "100010010001",
@@ -98,7 +116,7 @@ describe("tonal-chord", () => {
         rootDegree: 2,
         setNum: 2193,
         type: "major seventh",
-        aliases: ["maj7", "Δ", "ma7", "M7", "Maj7", "^7"],
+        aliases: ["maj7", "Δ", "Δ7", "ma7", "M7", "Maj7", "^7"],
         chroma: "100010010001",
         intervals: ["3M", "5P", "7M", "8P"],
         normalized: "100010010001",
@@ -120,7 +138,7 @@ describe("tonal-chord", () => {
         rootDegree: 3,
         setNum: 2193,
         type: "major seventh",
-        aliases: ["maj7", "Δ", "ma7", "M7", "Maj7", "^7"],
+        aliases: ["maj7", "Δ", "Δ7", "ma7", "M7", "Maj7", "^7"],
         chroma: "100010010001",
         intervals: ["5P", "7M", "8P", "10M"],
         normalized: "100010010001",
@@ -177,7 +195,7 @@ describe("tonal-chord", () => {
       rootDegree: NaN,
       setNum: 2193,
       type: "major seventh",
-      aliases: ["maj7", "Δ", "ma7", "M7", "Maj7", "^7"],
+      aliases: ["maj7", "Δ", "Δ7", "ma7", "M7", "Maj7", "^7"],
       chroma: "100010010001",
       intervals: ["1P", "3M", "5P", "7M"],
       normalized: "100010010001",

@@ -116,6 +116,8 @@ describe("Kite's chord names", () => {
     // the 13th is not changed by a global arrow, and #11 keeps its own
     expect(notes("C↑13")).toBe("C ↑E G ↑Bb D ↑F A");
     expect(notes("C↓M13")).toBe("C ↓E G ↓B D ↓F A");
+    expect(notes("CM13")).toBe("C E G B D A");
+    expect(notes("C↓Δ7")).toBe("C ↓E G ↓B");
     expect(notes("C↑9#11")).toBe("C ↑E G ↑Bb D F#");
     expect(notes("C↓a7")).toBe("C ↓E G# ↓Bb");
     expect(notes("C↓M9")).toBe("C ↓E G ↓B D");

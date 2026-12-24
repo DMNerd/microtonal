@@ -541,8 +541,8 @@ export function add(intervals: string[], aliases: string[], fullName?: string) {
  * @param alias - the new symbol
  *
  * @example
- * ChordType.addAlias(ChordType.get("maj7"), "Δ7");
- * Chord.get("CΔ7").notes; // => ["C", "E", "G", "B"]
+ * ChordType.addAlias(ChordType.get("maj7"), "7M");
+ * Chord.get("C7M").notes; // => ["C", "E", "G", "B"]
  */
 export function addAlias(chord: ChordType, alias: string) {
   if (!Array.isArray(chord?.intervals) || typeof alias !== "string") return;

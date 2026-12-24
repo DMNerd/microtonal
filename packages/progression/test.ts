@@ -189,6 +189,16 @@ describe("@tonaljs/progression", () => {
     }
   });
 
+  // microtonal fork
+  test("chord types as written in Czech songbooks", () => {
+    const numerals = $("IImi7/5- V7/9- Imi V7/V");
+    const chords = $("Dmi7/5- G7/9- Cmi D7");
+    expect(Progression.fromRomanNumerals("C", numerals)).toEqual(chords);
+    expect(Progression.toRomanNumerals("C", chords.slice(0, 3))).toEqual(
+      numerals.slice(0, 3),
+    );
+  });
+
   test("unknown chord types give an empty chord", () => {
     const inC = (chords: string[]) =>
       Progression.fromRomanNumerals("C", chords);

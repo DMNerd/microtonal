@@ -101,6 +101,7 @@ interface RatioChord {
  * ChordType.get("maj7").intervals; // => ["1P", "3M", "5P", "7M"]
  * ChordType.get("M").aliases; // => ["M", "^", "", "maj"]
  * ChordType.get("100010010000").name; // => "major"
+ * ChordType.get("mi9").name; // => "minor ninth"
  * ChordType.get("nonsense").empty; // => true
  * ChordType.get("har7", { edo: 72 }).intervals; // => ["1P", "↓3M", "5P", "↓↓7m"]
  */
@@ -112,13 +113,29 @@ export function get(
   // { kite: false }: only Tonal's dictionary, without Kite's chord names or
   // the microtonal chord types
   const kite = options?.kite !== false;
-  const listed = index[type];
+  const find = (name: ChordTypeName | PcsetNum) => {
+    const listed = index[name];
+    return listed && (kite || !microtonal.includes(listed))
+      ? listed
+      : undefined;
+  };
+  const minor = typeof type === "string" ? shortMinor(type) : undefined;
   return (
     (edo !== undefined ? ratioChordIn(String(type), edo) : undefined) ??
-    (listed && (kite || !microtonal.includes(listed)) ? listed : undefined) ??
+    find(type) ??
+    (minor !== undefined ? find(minor) : undefined) ??
+    (kite && minor !== undefined ? kiteChord(minor) : undefined) ??
     (kite && typeof type === "string" ? kiteChord(type) : undefined) ??
     NoChordType
   );
+}
+
+// "mi" (as in Czech chord names) and "min" are written "m": "mi9" is "m9".
+// Only before what can follow a minor chord, not in other words ("minaj7")
+const MINOR_REGEX = /^([\^v~↑↓]*)min?(?=$|[^a-z]|v|b\d|maj|add|sus|no\d)(.*)$/;
+function shortMinor(type: string): string | undefined {
+  const m = MINOR_REGEX.exec(type);
+  return m ? `${m[1]}m${m[2]}` : undefined;
 }
 
 /** @deprecated Use ChordType.get instead. */

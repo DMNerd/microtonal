@@ -121,6 +121,21 @@ describe("Kite's chord names", () => {
     expect(notes("C↓M9")).toBe("C ↓E G ↓B D");
   });
 
+  test("mi is minor in Kite's chord names too", () => {
+    const types = "↓m ↓m6 ↓m7 ↓m9 ↓m11 ↓m13 ^m9 vm9 ~m9 ~m m,↓7 m~7 mv7 ↓m7#5";
+    for (const type of types.split(" ")) {
+      const expected = Chord.get("C" + type).intervals;
+      expect(expected).not.toEqual([]);
+      for (const minor of ["mi", "min"]) {
+        const symbol = "C" + type.replace("m", minor);
+        expect([symbol, Chord.get(symbol).intervals]).toEqual([
+          symbol,
+          expected,
+        ]);
+      }
+    }
+  });
+
   test("known chords keep their names", () => {
     expect(Chord.get("C,7").symbol).toBe("C7");
     expect(Chord.get("C↓7").name).toBe("C downmajor seventh");

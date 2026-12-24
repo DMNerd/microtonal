@@ -700,6 +700,21 @@ describe("tonal-chord", () => {
       expect(notes("C7alt")).toEqual("C E G# Bb D#");
     });
 
+    // microtonal fork: minor chords as written in Czech songbooks
+    test("mi and min chords", () => {
+      expect(notes("Dmi")).toEqual("D F A");
+      expect(notes("Dmi6")).toEqual("D F A B");
+      expect(notes("Dmi9")).toEqual("D F A C E");
+      expect(notes("Dmin9")).toEqual("D F A C E");
+      expect(Chord.get("Dmin9").name).toEqual("D minor ninth");
+      for (const symbol of ["DmiMaj7", "Dmimaj7", "Dmi maj7", "Dmi/maj7"])
+        expect(notes(symbol)).toEqual("D F A C#");
+      expect(notes("Dmiadd9")).toEqual("D F A E");
+      expect(notes("Dmi7(b9)")).toEqual("D F A C Eb");
+      expect(notes("Ami/G")).toEqual("G A C E");
+      expect(Chord.get("Emi9/D").symbol).toEqual("Em9/D");
+    });
+
     test("no chord", () => {
       const noChord = {
         empty: false,

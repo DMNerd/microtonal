@@ -44,6 +44,19 @@ describe("Key.analyzeChord", () => {
     expect(readings("C", "Dm7")).toEqual(["ii7 diatonic SD (C major)"]);
   });
 
+  // microtonal fork: upstream reads "Dmin7" as "iiin7"
+  test("minor chords written mi or min", () => {
+    const numeral = (chord: string) =>
+      analyzeChord("C major", chord)[0]?.numeral;
+    for (const type of ["", "6", "7", "9", "Maj7", "7b5"]) {
+      const expected = numeral("Dm" + type);
+      expect([type, numeral("Dmi" + type)]).toEqual([type, expected]);
+      expect([type, numeral("Dmin" + type)]).toEqual([type, expected]);
+    }
+    expect(numeral("Dmi9")).toBe("ii9");
+    expect(numeral("Ami")).toBe("vi");
+  });
+
   test("vi before V is subdominant", () => {
     expect(readings("C major", "Am7", "G7")).toEqual([
       "vi7 diatonic SD (C major)",
@@ -267,6 +280,11 @@ describe("Key.analyzeChord", () => {
       ["C major", "Bbmaj7"],
       ["C major", "Co7", "C"],
       ["C major", "Ebo7", "Dm7", "Em7"],
+      ["C major", "D7/9-"],
+      ["C major", "D7/9"],
+      ["C major", "D7/sus4"],
+      ["C major", "A7/5-", "Dm7"],
+      ["C major", "F#mi7/5-", "B7"],
       ["A minor", "B7", "E7"],
       ["A minor", "G#o7"],
       ["A minor", "AmMaj7"],

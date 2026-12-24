@@ -775,7 +775,8 @@ GermanNotation.fromGerman("C#"); // => ""   (not a German name)
 ```
 
 `B` is a different note in each notation, so `Note.get` and the other
-functions still read English names only. Chord symbols aren't converted. See
+functions still read English names only. The root of a chord symbol isn't
+converted either (`Chord.get("Bmi")` is B minor, not Bb minor). See
 the [module README](packages/german-notation/README.md).
 
 #### Ranges
@@ -838,13 +839,35 @@ Behaviour that changes even for plain 12-TET input:
   only; chart and iReal parsing do, so `C-7b511` is still an unknown chord
   in a chart. Roman numerals read them too (`V65` in C is `G65`, upstream:
   no chord).
+- **Minor chords written `mi` or `min`**, as in Czech songbooks: `mi` and
+  `min` at the start of a chord type are read as `m` when the name isn't
+  known (`Dmi`, `Dmi9`, `DmiMaj7`; upstream reads only `min`, `mi7` and
+  `min7` and is empty for the others). Listed
+  chords are written back with `m` (`Chord.get("Dmi9").symbol` is `"Dm9"`).
+  `Key.analyzeChord` gives them the right numeral: `Dmin7` in C major is
+  `ii7` (upstream: `iiin7`).
+- **Czech chord symbols**: `Chord.get` reads the ways chords are written in
+  Czech songbooks that upstream returns empty: a sign after the number
+  (`C5+`, `Cmi5-`, `C9-`), slashes between numbers (`C7/5-`, `Cmi7/5b`,
+  `C7/sus4`, `Cmi9/maj7`) and numbers before the word (`C4sus`, `C7maj`).
+  They follow
+  [Czech Wikipedia](https://cs.wikipedia.org/wiki/Akordov%C3%A1_zna%C4%8Dka):
+  without a 7 in the symbol, a ninth or higher has the seventh below it, and
+  an eleventh or higher also the ninth, so `C9-` is `C7b9` and `C11+` is
+  `C9#11`. Chords are written back with Tonal's symbols (`C7b9`). Symbols
+  Tonal already reads keep its meaning, even where Czech use differs: `C9+` is
+  `C9#5` (Czech: sharp ninth, write `C7/9+`), `C7+` is `C7#5` (sometimes the
+  major seventh) and `Cdim` is the triad (often the seventh chord). `H` and
+  `B` are English names here: see
+  [German and Czech note names](#german-and-czech-note-names).
 - **Intervals without a quality**: `Interval.get("3")` is a major third
   (upstream: empty), as Kite writes intervals in EDOs where a sharp is 0
   steps.
 - **Roman numerals**: a chord type after a numeral may start with `v` or
   contain the letters of a numeral (`"Iv"`, `"↓III,↓7"`, `"IIdim"`;
   upstream: empty), and one that names a known chord another way is
-  written with that chord's symbol (`"I,7"` is `"I7"`).
+  written with that chord's symbol (`"I,7"` is `"I7"`). The chord type of
+  an applied chord may have slashes between numbers (`"V7/9-/V"`).
 
 Every future fix that changes upstream behaviour is listed here.
 

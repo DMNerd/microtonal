@@ -23,6 +23,7 @@ import {
 } from "@tonaljs/pitch-note";
 import { all as scaleTypes, get as getScaleType } from "@tonaljs/scale-type";
 import { composeChordType } from "./compose";
+import { czechToChart } from "./czech";
 import { fitDegreeIn } from "./fit";
 import {
   ChordDegreeName,
@@ -141,16 +142,26 @@ export function tokenize(name: string): ChordNameTokens {
   }
 }
 
+const isPitchClass = (str: string) => {
+  const [letter, , oct, rest] = tokenizeNote(tokenizeUps(str)[1]);
+  return letter !== "" && oct === "" && rest === "";
+};
+
 function tokenizeBass(note: string, chord: string): ChordNameTokens {
   const split = chord.split("/");
   if (split.length === 1) {
     return [note, split[0], ""];
   }
-  const [ups, plainBass] = tokenizeUps(split[1]);
-  const [letter, acc, oct, type] = tokenizeNote(plainBass);
+  // the bass is after the last slash of a chord with more ("7/5-/G")
+  const last = split.length > 2 && !isPitchClass(split[1]);
+  const type = last ? split.slice(0, -1).join("/") : split[0];
+  const [ups, plainBass] = tokenizeUps(
+    last ? split[split.length - 1] : split[1],
+  );
+  const [letter, acc, oct, rest] = tokenizeNote(plainBass);
   // Only a pitch class is accepted as bass note
-  if (letter !== "" && oct === "" && type === "") {
-    return [note, split[0], upsToArrows(ups) + letter + acc];
+  if (letter !== "" && oct === "" && rest === "") {
+    return [note, type, upsToArrows(ups) + letter + acc];
   } else {
     return [note, chord, ""];
   }
@@ -244,6 +255,17 @@ export function getChord(
       typeName = compact;
       listed = compactListed;
       composed = compactComposed;
+    }
+  }
+  // Czech chord symbols, like "7/5-" or "4sus"
+  const chart = listed.empty && !composed ? czechToChart(typeName) : undefined;
+  if (chart !== undefined) {
+    const chartListed = getChordType(chart, listedOptions);
+    const found = chartListed.empty ? composeChordType(chart) : chartListed;
+    if (found) {
+      typeName = found.aliases[0] ?? chart;
+      if (found === chartListed) listed = found;
+      else composed = found;
     }
   }
   if (listed.empty && !composed && options?.kite !== false) {

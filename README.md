@@ -757,6 +757,27 @@ it only for temperament scales and to spell mid intervals; `degrees` and
 - `AbcNotation.scientificToAbcNotation` returns `""` for notes with ups or
   downs (ABC has no standard for them) instead of silently dropping them.
 
+#### German and Czech note names
+
+A `GermanNotation` module (not in upstream) converts note names to and from
+German and Czech notation, where B is `H` and Bb is `B`, with octaves and ups
+and downs. An up is written `-ih` and a down `-eh`, LilyPond's endings for
+quarter tones, once for each arrow:
+
+```js
+import { GermanNotation } from "@dmnerd/microtonal";
+
+GermanNotation.toGerman("Bb4"); // => "B4"
+GermanNotation.toGerman("↑C#"); // => "Cisih"
+GermanNotation.fromGerman("H"); // => "B"
+GermanNotation.fromGerman("Deseh"); // => "↓Db"
+GermanNotation.fromGerman("C#"); // => ""   (not a German name)
+```
+
+`B` is a different note in each notation, so `Note.get` and the other
+functions still read English names only. Chord symbols aren't converted. See
+the [module README](packages/german-notation/README.md).
+
 #### Ranges
 
 `Range.chromatic` takes an `edo` option: it counts in steps of that EDO

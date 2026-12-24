@@ -11,6 +11,7 @@ const modules = [
   "collection",
   "core",
   "duration-value",
+  "german-notation",
   "interval",
   "key",
   "midi",

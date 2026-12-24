@@ -153,8 +153,9 @@ const SIZES = [0, 2, 4, 5, 7, 9, 11];
 function parse(src: string): RomanNumeral | NoRomanNumeral {
   const [, arrows, plain] = UPS_REGEX.exec(src) as string[];
   const [, acc, roman, writtenType, of] = tokenize(plain);
-  // a bass note makes no sense in an applied chord ("I/E/V")
-  if (!roman || (of && writtenType.includes("/"))) {
+  // a bass note makes no sense in an applied chord ("I/E/V"), but a chord
+  // type may have slashes ("V7/9-/V")
+  if (!roman || (of && /\/(?!\d|sus|add|maj)/.test(writtenType))) {
     return NO_ROMAN_NUMERAL;
   }
 

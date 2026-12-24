@@ -5,6 +5,8 @@ import DATA from "./data";
 
 const INTERVALS = DATA.map((d) => d[0]).sort();
 
+const $ = (str: string) => str.split(" ");
+
 describe("ChordType.complexity", () => {
   const of = (symbols: string) =>
     symbols.split(" ").map((s) => ChordType.get(s).complexity);
@@ -115,6 +117,24 @@ describe("@tonaljs/chord-type", () => {
       normalized: "100001000100",
       edo: 12,
     });
+  });
+
+  test("mi and min are minor", () => {
+    const name = (type: string) => ChordType.get(type, { kite: false }).name;
+    expect(name("mi")).toBe("minor");
+    expect($("m6 m7 m9 m11 m13 m7b5 mMaj7 m/maj7").map(name)).toEqual(
+      $("mi6 mi7 mi9 mi11 mi13 mi7b5 miMaj7 mi/maj7").map(name),
+    );
+    expect($("min6 min9 min11 min13 minMaj9").map(name)).toEqual(
+      $("m6 m9 m11 m13 mMaj9").map(name),
+    );
+    expect(ChordType.get("mi9").aliases[0]).toBe("m9");
+    const other = $(
+      "mix mid minors mi8 minaj7 miaj miaj7 mina7 mid7 mim7 mii7",
+    );
+    expect(other.map(name)).toEqual(other.map(() => ""));
+    // microtonal names that start with "mi" keep their meaning
+    expect(ChordType.get("mid").intervals).toEqual(["1P", "3~", "5P"]);
   });
 
   test("a symbol with a line break is empty, not an error", () => {

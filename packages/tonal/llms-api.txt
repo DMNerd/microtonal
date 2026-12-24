@@ -873,6 +873,28 @@ type DurationValue = {
   names: string[];
 }
 
+## GermanNotation
+
+import { GermanNotation } from "tonal"; // or: import * as GermanNotation from "@tonaljs/german-notation";
+
+GermanNotation.fromGerman(str: string): string
+  Convert a German note name into a note in scientific notation. It returns "" if not valid.
+  GermanNotation.fromGerman("H4") // => "B4"
+  GermanNotation.fromGerman("B") // => "Bb"
+  GermanNotation.fromGerman("Desih") // => "↑Db"
+
+GermanNotation.toGerman(str: string): string
+  Convert a note in scientific notation into a German note name. It returns "" if not valid.
+  GermanNotation.toGerman("B4") // => "H4"
+  GermanNotation.toGerman("Bb") // => "B"
+  GermanNotation.toGerman("↑C#") // => "Cisih"
+
+GermanNotation.tokenize(str: string): GermanTokens
+  Split a German note name into `[letter, accidentals, ups, octave]`, with the ups and downs as arrows. Anything that is not a German note name gives `["", "", "", ""]`.
+  GermanNotation.tokenize("Cisih4") // => ["C", "is", "↑", "4"]
+  GermanNotation.tokenize("H") // => ["H", "", "", ""]
+  GermanNotation.tokenize("x") // => ["", "", "", ""]
+
 ## Interval
 
 import { Interval } from "tonal"; // or: import * as Interval from "@tonaljs/interval";

@@ -5,6 +5,7 @@ import * as Chord from "@tonaljs/chord";
 import * as ChordType from "@tonaljs/chord-type";
 import * as Collection from "@tonaljs/collection";
 import * as DurationValue from "@tonaljs/duration-value";
+import * as GermanNotation from "@tonaljs/german-notation";
 import * as Interval from "@tonaljs/interval";
 import * as Key from "@tonaljs/key";
 import * as Midi from "@tonaljs/midi";
@@ -47,6 +48,7 @@ export {
   Collection,
   Core,
   DurationValue,
+  GermanNotation,
   Interval,
   Key,
   Midi,

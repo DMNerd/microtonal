@@ -26,6 +26,7 @@
     "@tonaljs/collection": "4.9.4",
     "@tonaljs/core": "5.1.2",
     "@tonaljs/duration-value": "4.9.3",
+    "@tonaljs/german-notation": "0.1.0",
     "@tonaljs/interval": "5.2.1",
     "@tonaljs/key": "4.15.0",
     "@tonaljs/midi": "4.12.0",

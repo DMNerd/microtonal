@@ -1,0 +1,34 @@
+{
+  "name": "@tonaljs/german-notation",
+  "version": "0.1.0",
+  "description": "Convert note names between scientific and German (also Czech) notation",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "@tonaljs/pitch-note": "6.2.2"
+  },
+  "keywords": [
+    "note",
+    "german",
+    "czech",
+    "notation",
+    "music",
+    "theory"
+  ],
+  "author": "DMNerd",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "@tonaljs/note": "4.14.2"
+  }
+}

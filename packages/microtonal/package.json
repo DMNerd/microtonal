@@ -57,6 +57,9 @@
       "duration-value": [
         "./dist/duration-value.d.ts"
       ],
+      "german-notation": [
+        "./dist/german-notation.d.ts"
+      ],
       "interval": [
         "./dist/interval.d.ts"
       ],
@@ -196,6 +199,16 @@
       "require": {
         "types": "./dist/duration-value.d.ts",
         "default": "./dist/duration-value.js"
+      }
+    },
+    "./german-notation": {
+      "import": {
+        "types": "./dist/german-notation.d.mts",
+        "default": "./dist/german-notation.mjs"
+      },
+      "require": {
+        "types": "./dist/german-notation.d.ts",
+        "default": "./dist/german-notation.js"
       }
     },
     "./interval": {

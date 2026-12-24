@@ -152,6 +152,11 @@ exports[`tonal > Modules exports functions 1`] = `
     "shorthands",
     "value",
   ],
+  "GermanNotation": [
+    "fromGerman",
+    "toGerman",
+    "tokenize",
+  ],
   "Interval": [
     "abs",
     "add",
@@ -500,6 +505,7 @@ exports[`tonal > exported modules and functions 1`] = `
   "Collection",
   "Core",
   "DurationValue",
+  "GermanNotation",
   "Interval",
   "Key",
   "MAX_EDO",
